@@ -6,7 +6,7 @@ from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = [
-    "data/rules.json", "scripts/game.js", "scripts/boot.js", "scripts/appearance.js",
+    "data/rules.json", "scripts/icons.js", "scripts/game.js", "scripts/boot.js", "scripts/appearance.js",
     "scripts/lifecycle.js", "styles/common.css", "styles/epochs.css", "styles/icon.svg",
     "styles/atlas.svg", "styles/world-mask.png",
 ]

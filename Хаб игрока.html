@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="styles/common.css">
   <link rel="stylesheet" href="styles/epochs.css">
   <link rel="stylesheet" href="styles/player.css">
+  <script src="scripts/icons.js" defer></script>
   <script src="scripts/game.js" defer></script>
   <script src="scripts/appearance.js" defer></script>
   <script src="scripts/profile.js" defer></script>
@@ -17,26 +18,26 @@
 <body data-page="player">
   <a class="skip-link" href="#main">К содержимому</a>
   <header class="sidebar">
-    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◈</span><span>DND CIV<small>Летопись цивилизаций</small></span></a>
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true" data-icon="brand"></span><span>DND CIV<small>Летопись цивилизаций</small></span></a>
     <div class="nav-caption">ВАША ДЕРЖАВА</div>
     <nav class="tabs" aria-label="Разделы штаба">
-      <button class="tab-btn active" data-view="profile" aria-current="page"><span>◈</span> Обзор державы</button>
-      <button class="tab-btn" data-view="tree"><span>⌘</span> Древо развития</button>
-      <button class="tab-btn" data-view="cities"><span>♜</span> Города</button>
-      <button class="tab-btn" data-view="armies"><span>⚔</span> Армии</button>
-      <button class="tab-btn" data-view="maps"><span>⌖</span> Карты мира</button>
+      <button class="tab-btn active" data-view="profile" aria-current="page"><span aria-hidden="true" data-icon="brand"></span> Обзор державы</button>
+      <button class="tab-btn" data-view="tree"><span aria-hidden="true" data-icon="network"></span> Древо развития</button>
+      <button class="tab-btn" data-view="cities"><span aria-hidden="true" data-icon="city"></span> Города</button>
+      <button class="tab-btn" data-view="armies"><span aria-hidden="true" data-icon="sword"></span> Армии</button>
+      <button class="tab-btn" data-view="maps"><span aria-hidden="true" data-icon="map"></span> Карты мира</button>
       <div class="nav-caption">ЗА ИГРОВЫМ СТОЛОМ</div>
-      <button class="tab-btn" data-view="refs"><span>▤</span> Справочники</button>
-      <button class="tab-btn" data-view="dice"><span>⚄</span> Кубики</button>
-      <button class="tab-btn" data-view="log"><span>☷</span> Журнал событий</button>
-      <button class="tab-btn" data-view="notes"><span>✎</span> Заметки</button>
+      <button class="tab-btn" data-view="refs"><span aria-hidden="true" data-icon="book"></span> Справочники</button>
+      <button class="tab-btn" data-view="dice"><span aria-hidden="true" data-icon="dice"></span> Кубики</button>
+      <button class="tab-btn" data-view="log"><span aria-hidden="true" data-icon="journal"></span> Журнал событий</button>
+      <button class="tab-btn" data-view="notes"><span aria-hidden="true" data-icon="note"></span> Заметки</button>
     </nav>
     <div class="sidebar-bottom">
-      <a class="subtle-link" href="Справочник ГМа.html">↗ Справочник мастера</a>
+      <a class="subtle-link" href="Справочник ГМа.html"><span aria-hidden="true" data-icon="external"></span> Справочник мастера</a>
       <div class="btns" aria-label="Сохранение игры">
-        <button id="btn-export" title="Скачать сохранение JSON">↓ Экспорт</button>
-        <button id="btn-import" title="Загрузить сохранение JSON">↑ Импорт</button>
-        <button id="btn-reset" class="danger" title="Сбросить прогресс" aria-label="Сбросить прогресс">↺</button>
+        <button id="btn-export" title="Скачать сохранение JSON"><span aria-hidden="true" data-icon="export"></span> Экспорт</button>
+        <button id="btn-import" title="Загрузить сохранение JSON"><span aria-hidden="true" data-icon="import"></span> Импорт</button>
+        <button id="btn-reset" class="danger" title="Сбросить прогресс" aria-label="Сбросить прогресс"><span aria-hidden="true" data-icon="reset"></span></button>
       </div>
       <small class="local-note">Локальная игра · без регистрации</small>
     </div>

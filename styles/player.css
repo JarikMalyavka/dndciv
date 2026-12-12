@@ -38,6 +38,8 @@ textarea.empire-name { resize: vertical; }
 .time-control { display: flex; align-items: center; gap: 14px; margin: 24px 0; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
 .year-number { font-family: var(--display); font-size: 30px; line-height: 1.1; }
 .time-control .year-note { color: var(--muted); font-size: 11px; }
+.year-editor { display: grid; gap: 6px; color: var(--muted); font-size: 11px; }
+.year-editor .number-stepper { width: 170px; }
 .time-control button { margin-left: auto; }
 .res-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; align-items: start; }
 .res-card { border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius); padding: 18px; }

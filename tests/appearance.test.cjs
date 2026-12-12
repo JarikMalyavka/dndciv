@@ -16,8 +16,7 @@ function contrast(a, b) {
   const [dark, light] = [luminance(a), luminance(b)].sort((x, y) => x - y);
   return (light + .05) / (dark + .05);
 }
-test("every era has an independent light/dark palette, readable text, and distinct symbols", () => {
-  const symbols = new Set();
+test("every era has an independent light/dark palette and readable text", () => {
   for (const era of eras) {
     const body = epochs.match(new RegExp(`\\[data-era="${era.id}"\\] \\{([^}]+)\\}`))[1];
     const colors = Object.fromEntries([...body.matchAll(/--([a-z\d-]+):\s*(#[a-f\d]{6})/g)].map(m => [m[1], m[2]]));
@@ -30,9 +29,7 @@ test("every era has an independent light/dark palette, readable text, and distin
       }
       assert.ok(contrast(colors[mode + "accent"], colors[mode + "on-accent"]) >= 4.5, `${era.id} ${mode}button`);
     }
-    symbols.add(body.match(/--era-symbols:\s*"([^"]+)"/)[1]);
   }
-  assert.equal(symbols.size, 8);
   assert.match(epochs, /:root\[data-mode="dark"\] \[data-era\]/);
 });
 test("landing removes starter-country promotion without deleting old data", () => {

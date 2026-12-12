@@ -198,6 +198,12 @@ function setEconomyValue(key, value, group = "balance") {
   validateState(next);
   state = next;
 }
+function setCurrentYear(value) {
+  if (!Number.isSafeInteger(value) || value < 1) throw new Error("Введите целый год не меньше 1");
+  const next = {...state, currentYear:value};
+  validateState(next);
+  state = next;
+}
 function advanceYear() {
   const yields = getTotalEmpireYields();
   const income = getEmpireResources();

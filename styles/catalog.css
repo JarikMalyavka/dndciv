@@ -10,7 +10,8 @@
 .hero-footnote { display: block; margin-top: 23px; color: var(--muted); font-size: 10px; }
 .hero-cartography { position: absolute; width: 67%; top: 5px; right: -10px; height: 390px; pointer-events: none; }
 .hero-cartography::before { content: ""; position: absolute; inset: 30px 0; background: var(--accent); mask: url('world-mask.png') center / contain no-repeat; opacity: .22; }
-.map-compass { position: absolute; right: 30px; bottom: 28px; font-size: 52px; color: var(--accent); opacity: .65; }
+.map-compass { position: absolute; right: 30px; bottom: 28px; width: 52px; height: 52px; color: var(--accent); opacity: .65; }
+.map-compass .app-icon { width: 100%; height: 100%; }
 .map-label { position: absolute; top: 16px; right: 20px; font-family: var(--display); font-size: 12px; letter-spacing: 4px; color: var(--accent); }
 .map-coordinates { position: absolute; bottom: 0; right: 25px; color: var(--muted); font-size: 9px; letter-spacing: 2px; }
 .epoch-section { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0 16px; margin-bottom: 40px; }
@@ -19,10 +20,10 @@
 .epoch-picker { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 8px; }
 .epoch-option { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 130px; padding: 12px; font-size: 10px; font-weight: 500; line-height: 1.4; border-radius: var(--radius); border-top: var(--era-border) var(--accent); background: var(--era-pattern), var(--panel); background-size: var(--era-pattern-size); }
 .epoch-option.active { outline: 2px solid var(--accent); outline-offset: 2px; }
-.epoch-option.active::after { content: "✓"; position: absolute; top: 8px; right: 8px; color: var(--text); }
+.epoch-option.active::after { content: ""; position: absolute; top: 9px; right: 9px; width: 12px; height: 7px; border-left: 2px solid var(--text); border-bottom: 2px solid var(--text); transform: rotate(-45deg); }
 .epoch-option.active { border-color: var(--accent); background: var(--panel2); }
 .epoch-number { color: var(--muted); font-size: 9px; letter-spacing: 1px; }
-.epoch-icon { font-size: 25px; color: var(--accent); margin: 10px 0; }
+.epoch-icon { display: inline-flex; font-size: 25px; color: var(--accent); margin: 10px 0; }
 #epoch-description { margin: 14px 0 0; letter-spacing: .3px; }
 .country-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-top: 24px; }
 .country-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; color: var(--text); min-width: 0; display: flex; flex-direction: column; }

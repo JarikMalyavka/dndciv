@@ -9,7 +9,7 @@ function render() {
     const motif = RULES.eras.find(e => e.id === era.id);
     const count = era.branches.reduce((sum, branch) => sum + branch.techs.length, 0);
     return `<details class="era" data-era="${era.id}" ${index === 0 ? "open" : ""}>
-      <summary class="era-head"><span class="toggle-icon" aria-hidden="true">›</span><span class="era-glyph" aria-hidden="true">${motif.icon}</span><h2>${era.name}<small class="era-motif">${motif.motif}</small><span class="era-ornament" aria-hidden="true"></span></h2><span class="era-count">${count} блоков</span></summary>
+      <summary class="era-head"><span class="toggle-icon" aria-hidden="true">›</span><span class="era-glyph" aria-hidden="true">${iconFor(motif.icon, "brand")}</span><h2>${era.name}<small class="era-motif">${motif.motif}</small><span class="era-ornament" aria-hidden="true"></span></h2><span class="era-count">${count} блоков</span></summary>
       <div class="era-body">${era.branches.map(branch => `<section class="branch"><div class="branch-head"><h3>${branch.name}</h3></div>${branch.techs.map(item => {
         const names = (item.req || []).map(req => {
           const full = resolveReq(req, era.id, currentTab);

@@ -59,6 +59,22 @@ test("a year adds both currency yields and mined resources to existing stock", (
   run("advanceYear()");
   assert.equal(run("state.resources.iron"), 13);
 });
+test("manual year changes never apply annual income and reject invalid years", () => {
+  const {run} = game();
+  run("state.resourceIncome={iron:2}; setCurrentYear(7)");
+  assert.equal(run("state.currentYear"), 7);
+  assert.equal(run("state.gold"), 100);
+  assert.equal(run("state.sci"), 0);
+  assert.equal(run("state.cult"), 0);
+  assert.equal(run("state.resources.iron"), undefined);
+  assert.throws(() => run("setCurrentYear(0)"));
+  assert.throws(() => run("setCurrentYear(7.5)"));
+  assert.equal(run("state.currentYear"), 7);
+  run("advanceYear()");
+  assert.equal(run("state.currentYear"), 8);
+  assert.equal(run("state.gold"), 105);
+  assert.equal(run("state.resources.iron"), 2);
+});
 test("overflow rejects the entire year without partially changing balances", () => {
   const {run} = game();
   run("state.resources.iron=Number.MAX_SAFE_INTEGER; state.cities=[{id:'c1',name:'Город',type:'city',population:1,defense:0,resources:{iron:1},districtsData:[]}]");

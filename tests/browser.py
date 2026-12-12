@@ -33,6 +33,9 @@ def load(p,s):
  w.until(lambda _:d.find_elements(By.CSS_SELECTOR,s))
 def nav(v): click('[data-view="'+v+'"]')
 def fits(): return js('return document.documentElement.scrollWidth<=innerWidth')
+def no_emoji(label):
+ matches=js(r'return document.body.innerText.match(/\p{Extended_Pictographic}/gu) || []')
+ check(not matches,label+' uses custom icons, not emoji: '+str(matches))
 eras=['ancient','classical','medieval','renaissance','industrial','modern','atomic','information']
 try:
  load('','#epoch-picker button')
@@ -42,11 +45,14 @@ try:
   for mode in ['light','dark']:
    Select(d.find_element(By.ID,'color-mode')).select_by_value(mode)
    check(js('return document.documentElement.dataset.era')==era and js('return getComputedStyle(document.documentElement).colorScheme')==mode,'landing '+era+' '+mode)
+ no_emoji('landing')
  d.save_screenshot('/tmp/dndciv-home.png')
  load('Хаб игрока.html','#profile-name')
  check(js('return state.maps.length')==2,'original PNG maps available')
- check(not d.find_elements(By.CSS_SELECTOR,'#stock-summary input, #stock-summary button, #stock-summary select'),'stock summary is read-only')
- for widget in ['stock-summary','age-widget','year-widget','gold-widget','sci-widget','cult-widget','prod-widget','treasury-widget','realm-widget','advice-widget','warehouse-widget']:
+ check(not d.find_elements(By.CSS_SELECTOR,'#stock-summary input, #stock-summary button, #stock-summary select, #treasury-summary input, #treasury-summary button, #treasury-summary select'),'both summaries are read-only')
+ check(js('return document.querySelector("#stock-summary h2").textContent==="Склад" && document.querySelector("#treasury-summary h2").textContent==="Казна и развитие"'),'warehouse and treasury have separate summaries')
+ check(not d.find_elements(By.CSS_SELECTOR,'#stock-summary [data-stock-stat="gold"], #treasury-summary [data-stock-stat="iron"]'),'materials and treasury are not mixed')
+ for widget in ['stock-summary','treasury-summary','age-widget','year-widget','gold-widget','sci-widget','cult-widget','prod-widget','treasury-widget','realm-widget','advice-widget','warehouse-widget']:
   click('#'+widget+' > summary')
   check(js('const e=document.getElementById(arguments[0]); return !e.open && !e.querySelector("summary").nextElementSibling.checkVisibility()',widget),'collapse '+widget)
   d.find_element(By.CSS_SELECTOR,'#'+widget+' > summary').send_keys(Keys.ENTER)
@@ -61,7 +67,16 @@ try:
  change('[data-number="baseProdIncome"]',3)
  change('[data-number="iron"][data-group="stock"]',9)
  change('[data-number="iron"][data-group="income"]',4)
+ before_year_edit=js('return JSON.stringify([state.gold,state.sci,state.cult,state.prod,state.resources])')
+ change('#current-year',42)
+ check(js('return state.currentYear')==42 and js('return JSON.stringify([state.gold,state.sci,state.cult,state.prod,state.resources])')==before_year_edit,'manual year changes only the year, without income')
+ for invalid_year in [0,-1,1.5,'']:
+  change('#current-year',invalid_year)
+  check(js('return state.currentYear')==42,'invalid manual year rejected: '+str(invalid_year))
+ d.refresh();w.until(lambda _:d.find_elements(By.ID,'current-year'))
+ check(js('return state.currentYear')==42 and d.find_element(By.ID,'current-year').get_attribute('value')=='42','manual year survives reload')
  click('#btn-next-year')
+ check(js('return state.currentYear')==43,'end year advances the manually corrected year')
  check(js('return state.gold===145 && state.prod===3 && state.resources.iron===13'),'annual manual incomes')
  check(js('return document.querySelector("[data-stock-stat=gold]").textContent==="145" && document.querySelector("[data-stock-stat=iron]").textContent==="13"'),'read-only stock summary updates with balances and annual income')
  change('[data-number="iron"][data-group="stock"]',0)
@@ -71,6 +86,7 @@ try:
  check(js('return currentEraId()==="industrial" && Object.keys(state.techs).length===0'),'current era editable without resetting research')
  d.refresh();w.until(lambda _:d.find_elements(By.ID,'profile-name'))
  check(js('return state.era==="industrial" && state.resourceIncome.iron===4'),'new fields persist')
+ no_emoji('profile')
  for width in [390,760,1440]:
   d.set_window_size(width,1000)
   check(fits(),'profile width '+str(width))
@@ -90,6 +106,7 @@ try:
  check(not d.find_element(By.ID,'btn-add-district').is_enabled(),'incomplete second 500k does not grant a slot')
  change('#city-edit-pop',1000000,'input');click('#btn-add-district')
  check(js('return getCityYields(editingCityDraft).pop===1000000 && editingCityDraft.districtsData.length===2'),'million population grants two district slots')
+ no_emoji('city editor')
  d.save_screenshot('/tmp/dndciv-city-editor.png')
  click('#city-modal-save');click('[onclick^="openCityEditor"]')
  change('#city-edit-pop',500000,'input');click('[data-remove-district="0"]');click('#city-modal-cancel')
@@ -123,14 +140,21 @@ try:
    surfaces.add(js('return getComputedStyle(document.querySelector(".graph-wrap")).backgroundColor'))
    check(js('return document.documentElement.dataset.era')==era and js('return document.documentElement.dataset.mode')==mode,'graph '+era+' '+mode)
  check(len(surfaces)>=12,'graph surfaces vary by era and mode')
+ no_emoji('research graph')
  d.save_screenshot('/tmp/dndciv-graph.png')
  click('#tt-civic');check(len(d.find_elements(By.CSS_SELECTOR,'.gnode'))==85,'all culture graph nodes')
+ for view in ['cities','armies','maps','refs','dice','log','notes']:
+  nav(view)
+  no_emoji(view)
  load('Справочник ГМа.html','.era')
  check(len(d.find_elements(By.CSS_SELECTOR,'#view-tech .card'))==150,'GM science full content')
  click('#tab-civic');check(len(d.find_elements(By.CSS_SELECTOR,'#view-civic .card'))==85,'GM culture full content')
  for width in [390,760,1440]:
   d.set_window_size(width,1000);check(fits(),'GM width '+str(width))
+ no_emoji('GM reference')
  d.save_screenshot('/tmp/dndciv-gm.png')
+ load('countries/','#country-grid .country-card')
+ no_emoji('country catalog')
  errors=[e for e in d.get_log('browser') if e['level']=='SEVERE']
  check(not errors,'browser console: '+str(errors))
  print('TOTAL CHECKS:',count)

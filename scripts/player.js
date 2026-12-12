@@ -56,7 +56,7 @@ function showInfo(full) {
   if (!t) return;
   const type = t._type;
   const era = (type === "tech" ? TECH_DATA : CIVIC_DATA).find(e => e.id === t._era);
-  const costLabel = type === "tech" ? `🔬 ${t.sci}` : `🎭 ${t.cult}`;
+  const costLabel = type === "tech" ? `${icon("science")} ${t.sci}` : `${icon("culture")} ${t.cult}`;
 
   const reqNames = (t.req||[]).map(r => {
     const f = resolveReq(r, t._era, type);
@@ -65,17 +65,17 @@ function showInfo(full) {
 
   let unitsHtml = "";
   if (t.unlocks && t.unlocks.units && t.unlocks.units.length) {
-    unitsHtml = `<div style="margin-top:8px"><b style="color:var(--text)">Юниты:</b> ${t.unlocks.units.map(u => `<span style="background:rgba(255,255,255,.1);padding:2px 8px;border-radius:4px;font-size:12px">${UNIT_TYPES[u]?.icon || ''} ${UNIT_TYPES[u]?.name || u}</span>`).join(' ')}</div>`;
+    unitsHtml = `<div style="margin-top:8px"><b style="color:var(--text)">Юниты:</b> ${t.unlocks.units.map(u => `<span style="background:rgba(255,255,255,.1);padding:2px 8px;border-radius:4px;font-size:12px">${iconFor(UNIT_TYPES[u]?.icon, "unit")} ${UNIT_TYPES[u]?.name || u}</span>`).join(' ')}</div>`;
   }
   let bldHtml = "";
   if (t.unlocks && t.unlocks.buildings && t.unlocks.buildings.length) {
-    bldHtml = `<div style="margin-top:8px"><b style="color:var(--text)">Постройки:</b> ${t.unlocks.buildings.map(b => `<span style="background:rgba(255,255,255,.1);padding:2px 8px;border-radius:4px;font-size:12px">🏛️ ${Object.values(DISTRICT_TYPES).flatMap(d=>d.buildings).find(x=>x.id===b)?.name || "Развитие инфраструктуры (см. описание)"}</span>`).join(' ')}</div>`;
+    bldHtml = `<div style="margin-top:8px"><b style="color:var(--text)">Постройки:</b> ${t.unlocks.buildings.map(b => `<span style="background:rgba(255,255,255,.1);padding:2px 8px;border-radius:4px;font-size:12px">${icon("capital")} ${Object.values(DISTRICT_TYPES).flatMap(d=>d.buildings).find(x=>x.id===b)?.name || "Развитие инфраструктуры (см. описание)"}</span>`).join(' ')}</div>`;
   }
 
-  $("#info-title").innerHTML = (type === "civic" ? "🎭 " : "🔬 ") + t.name;
+  $("#info-title").innerHTML = icon(type === "civic" ? "culture" : "science") + " " + t.name;
   $("#info-body").innerHTML = `
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Эпоха:</b> ${era.name}</div>
-    <div style="margin-bottom:6px"><b style="color:var(--muted)">Стоимость:</b> ${costLabel} / ⏱ ${t.d}д</div>
+    <div style="margin-bottom:6px"><b style="color:var(--muted)">Стоимость:</b> ${costLabel} / ${icon("clock")} ${t.d}д</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Описание:</b> ${t.gives || "—"}</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Требует:</b> ${reqNames.length ? reqNames.map(n => `<span style="background:rgba(255,255,255,.1);padding:2px 6px;border-radius:4px">${n}</span>`).join(' ') : "Нет"}</div>
     ${unitsHtml}${bldHtml}
@@ -113,7 +113,7 @@ function toggleTech(full) {
     // Возврат ресурсов
     if (type === "tech") state.sci += t.sci || 0;
     else state.cult += t.cult || 0;
-    toast("↩ Отменено, ресурсы возвращены");
+    toast("Отменено, ресурсы возвращены");
   } else {
     if (!isAvailable(t._era, t, t._type)) return toast("Недоступно: требования не выполнены", true);
 
@@ -127,7 +127,7 @@ function toggleTech(full) {
     }
 
     store[full] = true;
-    toast(`✔ Изучено! Потрачено ${type === 'tech' ? t.sci + ' 🔬' : t.cult + ' 🎭'}`);
+    toast(`Изучено! Потрачено ${type === 'tech' ? t.sci + ' науки' : t.cult + ' культуры'}`);
   }
   save();
   renderTree();
@@ -166,15 +166,15 @@ function makeTechEl(t, era, type) {
   const avail = isAvailable(era.id, t, type);
   const d = document.createElement("div");
   d.className = "tech " + (done ? "done" : avail ? "avail" : "locked") + (type === "civic" ? " civ" : "");
-  const cost = type === "tech" ? `🔬 ${t.sci}` : `🎭 ${t.cult}`;
+  const cost = type === "tech" ? `${icon("science")} ${t.sci}` : `${icon("culture")} ${t.cult}`;
 
   const canAfford = type === "tech" ? state.sci >= (t.sci||0) : state.cult >= (t.cult||0);
   const affordClass = (avail && !canAfford && !done) ? "locked" : "";
 
   d.className += " " + affordClass;
   d.innerHTML = `<span class="name">${t.name}</span>
-    <div class="meta"><span class="time">⏱ ${t.d}д</span><span class="sci" style="color:${!canAfford && !done ? 'var(--war)' : ''}">${cost}</span></div>
-    <span class="tech-state">${done ? "✓ Изучено" : !avail ? "⊘ Требования не выполнены" : !canAfford ? "◷ Недостаточно очков" : "○ Доступно"}</span><button class="help-btn" aria-label="Подробнее: ${t.name}">?</button>`;
+    <div class="meta"><span class="time">${icon("clock")} ${t.d}д</span><span class="sci" style="color:${!canAfford && !done ? 'var(--war)' : ''}">${cost}</span></div>
+    <span class="tech-state">${done ? icon("check") + " Изучено" : !avail ? icon("locked") + " Требования не выполнены" : !canAfford ? icon("clock") + " Недостаточно очков" : icon("brand") + " Доступно"}</span><button class="help-btn" aria-label="Подробнее: ${t.name}">?</button>`;
   d.tabIndex = 0;
   d.setAttribute("role", "button");
   d.setAttribute("aria-label", t.name + (done ? ": изучено" : ": изучить"));
@@ -199,8 +199,8 @@ function renderTreeCols() {
 
     const head = document.createElement("div");
     head.className = "era-head";
-    head.innerHTML = `<h2><span class="era-glyph" aria-hidden="true">${RULES.eras.find(e=>e.id===era.id).icon}</span>${era.name}<small class="era-motif">${RULES.eras.find(e=>e.id===era.id).motif}</small></h2>
-      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${eraDone}/${eraTotal} ${ready ? '✔' : ''}</div>`;
+    head.innerHTML = `<h2><span class="era-glyph" aria-hidden="true">${iconFor(RULES.eras.find(e=>e.id===era.id).icon, "brand")}</span>${era.name}<small class="era-motif">${RULES.eras.find(e=>e.id===era.id).motif}</small></h2>
+      <div style="margin-left:auto;font-size:11px;color:var(--muted)">${eraDone}/${eraTotal} ${ready ? icon("check") : ''}</div>`;
     head.tabIndex = 0;
     head.setAttribute("role", "button");
     const collapse = () => { el.classList.toggle("collapsed"); head.setAttribute("aria-expanded", String(!el.classList.contains("collapsed"))); };
@@ -221,12 +221,12 @@ function renderTreeCols() {
 
     const gate = document.createElement("div");
     gate.className = "gate" + (isTech ? "" : " civ") + (ready ? " ready" : "");
-    gate.innerHTML = `<h4>🚪 ${era.id === "information" ? "ФИНАЛ" : "Ворота"}</h4>
+    gate.innerHTML = `<h4>${icon("gate")} ${era.id === "information" ? "ФИНАЛ" : "Ворота"}</h4>
       <div class="cond">${era.gateText}</div>
       ${era.gate.map(group => {
         const ids = Array.isArray(group) ? group : [group];
         const ok = ids.some(id => isDone(state.treeTab + ":" + era.id + "-" + id));
-        return '<div class="cond">' + (ok ? '✓ ' : '○ ') + ids.map(id => (ALL_TECH[state.treeTab+":"+era.id+"-"+id] || ALL_CIVIC[state.treeTab+":"+era.id+"-"+id]).name).join(" или ") + '</div>';
+        return '<div class="cond">' + (ok ? icon("check") + ' ' : icon("brand") + ' ') + ids.map(id => (ALL_TECH[state.treeTab+":"+era.id+"-"+id] || ALL_CIVIC[state.treeTab+":"+era.id+"-"+id]).name).join(" или ") + '</div>';
       }).join("")}
     `;
     el.appendChild(gate);
@@ -271,7 +271,7 @@ function renderTreeGraph() {
     label.setAttribute("class", "graph-era-label");
     label.setAttribute("x", PAD_LEFT + index * (NODE_W + COL_GAP));
     label.setAttribute("y", 33);
-    label.textContent = RULES.eras.find(e => e.id === era.id).icon + " " + era.name;
+    label.textContent = RULES.eras.find(e => e.id === era.id).name;
     svg.appendChild(label);
   });
   const edges = [];
@@ -296,7 +296,7 @@ function renderTreeGraph() {
     const done = isDone(n.full);
     const available = isAvailable(n.t._era, n.t, state.treeTab);
     const affordable = state.treeTab === "tech" ? state.sci >= (n.t.sci || 0) : state.cult >= (n.t.cult || 0);
-    const status = done ? "✓ Изучено" : !available ? "⊘ Требования" : !affordable ? "◷ Недостаточно очков" : "○ Доступно";
+    const status = done ? "Изучено" : !available ? "Требования" : !affordable ? "Недостаточно очков" : "Доступно";
     const g = document.createElementNS(NS, "g");
     g.setAttribute("class", "gnode " + (done ? "done" : !available ? "locked" : !affordable ? "unaffordable" : "avail"));
     g.setAttribute("transform", `translate(${n.x},${n.y})`);
@@ -322,7 +322,7 @@ function renderTreeGraph() {
       g.appendChild(label);
     }
     text(n.t.name.length > 29 ? n.t.name.slice(0, 27) + "…" : n.t.name, 21, "node-name");
-    text(`⏱ ${n.t.d}д · ${state.treeTab === 'tech' ? '🔬 ' + n.t.sci : '🎭 ' + n.t.cult}`, 42, "node-meta");
+    text(`${n.t.d}д · ${state.treeTab === 'tech' ? n.t.sci + ' науки' : n.t.cult + ' культуры'}`, 42, "node-meta");
     text(status, 59, "node-status");
     const help = document.createElementNS(NS, "g");
     help.setAttribute("class", "node-help");
@@ -359,14 +359,14 @@ function renderTree() {
   const v = $("#view-tree");
   v.innerHTML = `
     <div class="tree-controls">
-      <button id="tt-tech" class="${state.treeTab==='tech'?'primary':''}">🔬 Наука</button>
-      <button id="tt-civic" class="${state.treeTab==='civic'?'primary':''}">🎭 Культура</button>
+      <button id="tt-tech" class="${state.treeTab==='tech'?'primary':''}">${icon("science")} Наука</button>
+      <button id="tt-civic" class="${state.treeTab==='civic'?'primary':''}">${icon("culture")} Культура</button>
       <div style="margin-left:auto;display:flex;gap:6px">
-        <button id="tv-cols" class="${state.treeView==='cols'?'primary':''}">📋 Колонки</button>
-        <button id="tv-graph" class="${state.treeView==='graph'?'primary':''}">🕸️ Граф</button>
+        <button id="tv-cols" class="${state.treeView==='cols'?'primary':''}">${icon("list")} Колонки</button>
+        <button id="tv-graph" class="${state.treeView==='graph'?'primary':''}">${icon("network")} Граф</button>
       </div>
     </div>
-    <div class="tree-legend">○ Доступно · ✓ Изучено · ⊘ Закрыто требованиями. Кнопка «?» открывает эффекты и отыгрыш. Сроки в днях отслеживает мастер.</div><div id="tree-container"></div>
+    <div class="tree-legend">Доступно · Изучено · Закрыто требованиями. Кнопка «?» открывает эффекты и отыгрыш. Сроки в днях отслеживает мастер.</div><div id="tree-container"></div>
   `;
 
   $("#tt-tech").onclick = () => { state.treeTab = "tech"; save(); renderTree(); };
@@ -387,7 +387,7 @@ function renderCities() {
   v.innerHTML = `
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <h3 style="margin:0">🏙️ Мои города (${state.cities.length})</h3>
+        <h3 style="margin:0">${icon("city")} Мои города (${state.cities.length})</h3>
         <button class="primary" id="btn-add-city">+ Новый город</button>
       </div>
       <div class="cities-grid" id="cities-grid"></div>
@@ -422,34 +422,34 @@ function renderCities() {
           <div class="city-head">
             <div class="city-name">${escapeHTML(city.name)}</div>
             <span class="city-type-badge">${CITY_TYPES[city.type]||city.type}</span>
-            <button class="danger small" onclick="delCity('${city.id}')" aria-label="Удалить город ${escapeHTML(city.name)}">✕</button>
+            <button class="danger small" onclick="delCity('${city.id}')" aria-label="Удалить город ${escapeHTML(city.name)}">${icon("close")}</button>
           </div>
 
           ${city.desc ? `<div class="city-desc">${escapeHTML(city.desc)}</div>` : ''}
 
           <div class="city-stats">
             <div class="city-stat">
-              <span class="icon">👥</span>
+              <span class="icon">${icon("people")}</span>
               <div class="val">${y.pop.toLocaleString('ru-RU')}</div>
               <div class="label">Жители · районы ${districtsData.length} / ${getDistrictLimit(city)}</div>
             </div>
             <div class="city-stat">
-              <span class="icon">🏭</span>
+              <span class="icon">${icon("production")}</span>
               <div class="val">${y.prod}</div>
               <div class="label">Произв.</div>
             </div>
             <div class="city-stat">
-              <span class="icon">😊</span>
+              <span class="icon">${icon("happiness")}</span>
               <div class="val">${y.happy}</div>
               <div class="label">Счастье</div>
             </div>
             <div class="city-stat">
-              <span class="icon">💰</span>
+              <span class="icon">${icon("coin")}</span>
               <div class="val">${y.gold}</div>
               <div class="label">Золото</div>
             </div>
             <div class="city-stat">
-              <span class="icon">🛡️</span>
+              <span class="icon">${icon("shield")}</span>
               <div class="val">${city.defense + wallBonus}</div>
               <div class="label">Оборона</div>
             </div>
@@ -459,7 +459,7 @@ function renderCities() {
             ${districtsData.length ? districtsData.map(d=>{
               const dt = DISTRICT_TYPES[d.type];
               const built = (d.buildings||[]).length;
-              return `<span class="district-tag">${dt?dt.icon:''} ${dt?dt.name:d.type}${built?` (${built})`:''}</span>`;
+              return `<span class="district-tag">${dt ? iconFor(dt.icon, "building") : ''} ${dt?dt.name:d.type}${built?` (${built})`:''}</span>`;
             }).join('') : '<span style="color:var(--muted);font-size:11px">Нет районов</span>'}
           </div>
 
@@ -471,15 +471,15 @@ function renderCities() {
               <div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:4px;">
                 ${resourceKeys.map(k => {
                   const r = RESOURCE_TYPES[k];
-                  return r ? `<span style="background:rgba(125,184,255,.1);padding:2px 6px;border-radius:4px;font-size:11px">${r.icon} ${r.name} ×${city.resources[k]}</span>` : '';
+                  return r ? `<span style="background:rgba(125,184,255,.1);padding:2px 6px;border-radius:4px;font-size:11px">${iconFor(r.icon, "resource")} ${r.name} ×${city.resources[k]}</span>` : '';
                 }).join('')}
               </div>
             ` : ''}
           ` : '<span style="color:var(--muted);font-size:11px">Нет ресурсов</span>'}
 
-          ${combos.map(combo => `<div class="combo-note"><strong>✦ ${combo.name}</strong>${combo.desc}</div>`).join("")}
+          ${combos.map(combo => `<div class="combo-note"><strong>${icon("magic")} ${combo.name}</strong>${combo.desc}</div>`).join("")}
           <div class="city-actions">
-            <button class="primary" onclick="openCityEditor('${city.id}')">✏️ Редактировать</button>
+            <button class="primary" onclick="openCityEditor('${city.id}')">${icon("edit")} Редактировать</button>
           </div>
         </div>
       `;
@@ -530,7 +530,7 @@ function openCityEditor(cityId) {
   editingCityId = cityId;
   editingCityDraft = city;
 
-  $("#city-modal-title").textContent = `🏙️ ${city.name}`;
+  $("#city-modal-title").innerHTML = `${icon("city")} ${escapeHTML(city.name)}`;
   const body = $("#city-modal-body");
 
   const typeOptions = Object.entries(CITY_TYPES).map(([k,v])=>`<option value="${k}" ${city.type===k?'selected':''}>${v}</option>`).join("");
@@ -540,14 +540,14 @@ function openCityEditor(cityId) {
     (m.markers||[]).forEach(marker => allMarkers.push({marker, mapName:m.name}));
   });
   const markerOptions = allMarkers.map(({marker, mapName})=>{
-    return `<option value="${marker.id}" ${city.markerId===marker.id?'selected':''}>${escapeHTML(marker.icon)} ${escapeHTML(marker.name)} (${escapeHTML(mapName)})</option>`;
+    return `<option value="${marker.id}" ${city.markerId===marker.id?'selected':''}>${escapeHTML(marker.name)} (${escapeHTML(mapName)})</option>`;
   }).join("");
 
   const resourcesHtml = Object.entries(RESOURCE_TYPES).map(([k,r])=>{
     const count = (city.resources && city.resources[k]) || 0;
     return `
       <div style="display:flex;align-items:center;gap:6px;padding:4px 8px;background:var(--panel2);border-radius:6px;font-size:12px">
-        <span>${r.icon}</span>
+        <span>${iconFor(r.icon, "resource")}</span>
         <span style="flex:1">${r.name}</span>
         <input type="number" class="city-res-input" min="0" step="1" aria-label="${r.name}: месторождений" data-res="${k}" value="${count}"
           style="width:50px;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:4px;padding:2px 6px;font-size:12px;text-align:right">
@@ -568,19 +568,19 @@ function openCityEditor(cityId) {
       <textarea id="city-edit-desc" rows="3">${escapeHTML(city.desc || "")}</textarea>
     </div>
     <div class="row" style="gap:10px">
-      <div class="form-row" style="flex:1"><label for="city-edit-pop">👥 Население</label><input type="number" min="0" step="1" id="city-edit-pop" value="${city.population}"></div>
-      <div class="form-row" style="flex:1"><label for="city-edit-def">🛡️ Оборона</label><input type="number" min="0" step="1" id="city-edit-def" value="${city.defense||0}"></div>
+      <div class="form-row" style="flex:1"><label for="city-edit-pop">${icon("people")} Население</label><input type="number" min="0" step="1" id="city-edit-pop" value="${city.population}"></div>
+      <div class="form-row" style="flex:1"><label for="city-edit-def">${icon("shield")} Оборона</label><input type="number" min="0" step="1" id="city-edit-def" value="${city.defense||0}"></div>
     </div>
     <div class="form-row"><label for="city-edit-marker">Маркер на карте</label>
       <select id="city-edit-marker"><option value="">— нет —</option>${markerOptions}</select>
     </div>
 
     <div class="form-row">
-      <label>🏘️ Районы и постройки <span class="muted small-text">(1 район на каждые 500 000 жителей, минимум 1 место)</span></label>
+      <label>${icon("city")} Районы и постройки <span class="muted small-text">(1 район на каждые 500 000 жителей, минимум 1 место)</span></label>
       <p id="district-limit" class="muted small-text" role="status"></p>
       <div style="display:flex;gap:6px;margin-bottom:10px">
         <select id="add-district-type" style="flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 10px;font-size:12px">
-          ${Object.entries(DISTRICT_TYPES).map(([k,d])=>`<option value="${k}">${d.icon} ${d.name}</option>`).join("")}
+          ${Object.entries(DISTRICT_TYPES).map(([k,d])=>`<option value="${k}">${d.name}</option>`).join("")}
         </select>
         <button id="btn-add-district" class="primary">+ Добавить район</button>
       </div>
@@ -588,7 +588,7 @@ function openCityEditor(cityId) {
     </div>
 
     <div class="form-row">
-      <label>📦 Ресурсы города</label>
+      <label>${icon("resource")} Ресурсы города</label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:200px;overflow-y:auto;padding:4px">
         ${resourcesHtml}
       </div>
@@ -636,10 +636,10 @@ function renderDistrictsInModal() {
     return `
       <div class="district-editor">
         <div class="district-editor-head">
-          <span style="font-size:18px">${dt.icon}</span>
+          <span style="font-size:18px">${iconFor(dt.icon, "building")}</span>
           <span class="name">${dt.name}</span>
           <span style="font-size:11px;color:var(--muted)">${(d.buildings||[]).length}/${dt.buildings.length}</span>
-          <button class="danger small" data-remove-district="${idx}">✕</button>
+          <button class="danger small" data-remove-district="${idx}">${icon("close")}</button>
         </div>
         <div class="buildings-grid">
           ${dt.buildings.map(b => {
@@ -649,11 +649,11 @@ function renderDistrictsInModal() {
             const canBuild = popOk && techOk;
 
             const stats = [];
-            if(b.prod) stats.push(`+${b.prod}🏭`);
-            if(b.gold) stats.push(`+${b.gold}💰`);
-            if(b.sci) stats.push(`+${b.sci}🔬`);
-            if(b.cult) stats.push(`+${b.cult}🎭`);
-            if(b.happy) stats.push(`${b.happy>0?'+':''}${b.happy}😊`);
+            if(b.prod) stats.push(`+${b.prod} производства`);
+            if(b.gold) stats.push(`+${b.gold} золота`);
+            if(b.sci) stats.push(`+${b.sci} науки`);
+            if(b.cult) stats.push(`+${b.cult} культуры`);
+            if(b.happy) stats.push(`${b.happy>0?'+':''}${b.happy} счастья`);
 
             let reqText = "";
             if (!popOk) reqText += `(Нужно ${b.reqPop.toLocaleString('ru-RU')} жит.) `;
@@ -661,7 +661,7 @@ function renderDistrictsInModal() {
 
             return `
               <button class="building-btn ${isBuilt?'built':''}" data-toggle-building="${idx}:${b.id}" ${!canBuild&&!isBuilt?'disabled':''}>
-                <span class="b-icon">${b.icon}</span>
+                <span class="b-icon">${iconFor(b.icon, "building")}</span>
                 <div>
                   <div style="font-weight:600;font-size:11.5px;${!canBuild&&!isBuilt?'color:var(--muted);text-decoration:line-through':''}">${b.name}</div>
                   <div style="font-size:10px;color:var(--muted)">${stats.join(' ')} ${!canBuild&&!isBuilt?reqText:''}</div>
@@ -755,7 +755,7 @@ function renderArmies() {
   v.innerHTML = `
     <div class="card">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
-        <h3 style="margin:0">⚔️ Мои армии (${state.armies.length})</h3>
+        <h3 style="margin:0">${icon("sword")} Мои армии (${state.armies.length})</h3>
         <button class="primary" id="btn-add-army">+ Новая армия</button>
       </div>
       <div class="armies-grid" id="armies-grid"></div>
@@ -777,23 +777,23 @@ function renderArmies() {
         <div class="army-card">
           <div class="army-head">
             <div class="army-name">${escapeHTML(army.name)}</div>
-            <div class="army-strength">❤️<b>${hp}</b> ⚔️<b>${atk}</b> 🛡️<b>${def}</b></div>
-            <button class="danger small" onclick="delArmy(${idx})" aria-label="Удалить армию ${escapeHTML(army.name)}">✕</button>
+            <div class="army-strength">${icon("heart")}<b>${hp}</b> ${icon("sword")}<b>${atk}</b> ${icon("shield")}<b>${def}</b></div>
+            <button class="danger small" onclick="delArmy(${idx})" aria-label="Удалить армию ${escapeHTML(army.name)}">${icon("close")}</button>
           </div>
           <div class="units-grid">
             ${units.length ? units.map((u, ui) => {
               const ut = UNIT_TYPES[u];
               if (!ut) return "";
               return `<div class="unit-card">
-                <div class="u-name">${ut.icon} ${ut.name}</div>
-                <div class="u-stats">❤️${ut.hp} ⚔️${ut.atk} 🛡️${ut.def}</div>
+                <div class="u-name">${iconFor(ut.icon, "unit")} ${ut.name}</div>
+                <div class="u-stats">${icon("heart")}${ut.hp} ${icon("sword")}${ut.atk} ${icon("shield")}${ut.def}</div>
                 <div class="u-era">${ut.era}</div>
-                <button class="small danger" style="position:absolute;top:2px;right:2px;padding:0 4px;font-size:10px" onclick="removeUnit(${idx},${ui})">✕</button>
+                <button class="small danger" style="position:absolute;top:2px;right:2px;padding:0 4px;font-size:10px" onclick="removeUnit(${idx},${ui})">${icon("close")}</button>
               </div>`;
             }).join('') : '<div style="color:var(--muted);font-size:11px;grid-column:1/-1">Пусто</div>'}
           </div>
           <div class="city-actions">
-            <button class="primary" onclick="editArmy(${idx})">✏️ Найм юнитов</button>
+            <button class="primary" onclick="editArmy(${idx})">${icon("edit")} Найм юнитов</button>
           </div>
         </div>
       `;
@@ -817,14 +817,14 @@ function renderArmies() {
         const ut = UNIT_TYPES[u];
         const count = a.units.filter(x => x === u).length;
         return `<div style="display:flex;align-items:center;justify-content:space-between;padding:6px 10px;background:var(--panel2);border-radius:6px;margin-bottom:4px">
-          <div><b>${ut.icon} ${ut.name}</b> <span style="font-size:11px;color:var(--muted)">(❤️${ut.hp} ⚔️${ut.atk} 🛡️${ut.def})</span></div>
+          <div><b>${iconFor(ut.icon, "unit")} ${ut.name}</b> <span style="font-size:11px;color:var(--muted)">(${icon("heart")}${ut.hp} ${icon("sword")}${ut.atk} ${icon("shield")}${ut.def})</span></div>
           <div style="display:flex;align-items:center;gap:6px">
             <button class="small" onclick="addUnit(${idx},'${u}')">+</button><span>${count}</span><button class="small" onclick="subUnit(${idx},'${u}')">−</button>
           </div>
         </div>`;
       }).join("");
     }
-    $("#info-title").textContent = "⚔️ " + a.name;
+    $("#info-title").innerHTML = icon("sword") + " " + escapeHTML(a.name);
     $("#info-body").innerHTML = `
       <div class="form-row"><label for="a-edit-name">Название</label><input id="a-edit-name" value="${escapeHTML(a.name)}"></div>
       <div class="form-row"><label>Доступные юниты</label><div style="max-height:300px;overflow-y:auto">${unitsHtml}</div></div>
@@ -845,12 +845,12 @@ function renderRefs() {
   const v = $("#view-refs");
   v.innerHTML = `
     <div class="card">
-      <h3 style="margin-bottom:16px">📖 Справочники</h3>
+      <h3 style="margin-bottom:16px">${icon("book")} Справочники</h3>
       <div class="ref-tabs">
         <button class="ref-tab ${refTab==='tech'?'active':''}" data-tab="tech">Наука</button><button class="ref-tab ${refTab==='civic'?'active':''}" data-tab="civic">Культура</button><button class="ref-tab ${refTab==='combos'?'active':''}" data-tab="combos">Сочетания зданий</button>
-        <button class="ref-tab ${refTab==='units'?'active':''}" data-tab="units">⚔️ Юниты</button>
-        <button class="ref-tab ${refTab==='blds'?'active':''}" data-tab="blds">🏛️ Постройки</button>
-        <button class="ref-tab ${refTab==='res'?'active':''}" data-tab="res">💎 Ресурсы</button>
+        <button class="ref-tab ${refTab==='units'?'active':''}" data-tab="units">${icon("sword")} Юниты</button>
+        <button class="ref-tab ${refTab==='blds'?'active':''}" data-tab="blds">${icon("capital")} Постройки</button>
+        <button class="ref-tab ${refTab==='res'?'active':''}" data-tab="res">${icon("resource")} Ресурсы</button>
       </div>
       <div id="ref-content"></div>
     </div>
@@ -871,11 +871,11 @@ function renderRefs() {
       c.innerHTML = data.map(era => '<section class="era" data-era="' + era.id + '"><div class="era-head"><h2>' + era.name + '</h2></div><div class="era-body"><div class="ref-grid">' + era.branches.flatMap(b => b.techs).map(t => '<div class="ref-card"><div class="ref-info"><h4>' + t.name + '</h4><p>' + t.gives + '</p></div><button class="help-btn" data-info="' + t._full + '" aria-label="Подробнее: ' + t.name + '">?</button></div>').join('') + '</div></div></section>').join('');
       c.querySelectorAll("[data-info]").forEach(b => b.onclick = () => showInfo(b.dataset.info));
     } else if (refTab === "combos") {
-      c.innerHTML = '<p class="muted">Сочетания действуют внутри одного города, один раз за каждое сочетание. Складываются с бонусом за 3+ районов.</p><div class="ref-grid">' + RULES.combos.map(combo=>'<div class="ref-card"><div class="ref-info"><h4>✦ ' + combo.name + '</h4><p>' + combo.desc + '</p></div></div>').join('') + '</div>';
+      c.innerHTML = '<p class="muted">Сочетания действуют внутри одного города, один раз за каждое сочетание. Складываются с бонусом за 3+ районов.</p><div class="ref-grid">' + RULES.combos.map(combo=>'<div class="ref-card"><div class="ref-info"><h4>' + icon("magic") + ' ' + combo.name + '</h4><p>' + combo.desc + '</p></div></div>').join('') + '</div>';
     } else if (refTab === "units") {
       c.innerHTML = `<div class="ref-grid">${Object.entries(UNIT_TYPES).map(([k, u]) => `
         <div class="ref-card" onclick="showUnitInfo('${k}')">
-          <div class="ref-icon">${u.icon}</div>
+          <div class="ref-icon">${iconFor(u.icon, "unit")}</div>
           <div class="ref-info"><h4>${u.name}</h4><p>${u.era} · ${u.tech}</p></div>
           <button class="help-btn" aria-label="Подробнее: ${u.name}">?</button>
         </div>
@@ -883,7 +883,7 @@ function renderRefs() {
     } else if (refTab === "blds") {
       c.innerHTML = `<div class="ref-grid">${Object.entries(DISTRICT_TYPES).map(([k, d]) => `
         <div class="ref-card">
-          <div class="ref-icon">${d.icon}</div>
+          <div class="ref-icon">${iconFor(d.icon, "building")}</div>
           <div class="ref-info"><h4>${d.name}</h4><p>${d.buildings.map(b => b.name).join(", ")}</p></div>
           <button class="help-btn" onclick="showBldInfo('${k}')" aria-label="Подробнее: ${d.name}">?</button>
         </div>
@@ -893,7 +893,7 @@ function renderRefs() {
       Object.entries(RESOURCE_TYPES).forEach(([k, r]) => { if (!cats[r.cat]) cats[r.cat] = []; cats[r.cat].push({ k, ...r }); });
       c.innerHTML = Object.entries(cats).map(([cat, items]) => `
         <h4 style="color:var(--accent);margin:16px 0 8px">${cat}</h4>
-        <div class="ref-grid">${items.map(r => `<div class="ref-card"><div class="ref-icon">${r.icon}</div><div class="ref-info"><h4>${r.name}</h4><p>${r.desc}</p></div><button class="help-btn" onclick="showResInfo('${r.k}')" aria-label="Подробнее: ${r.name}">?</button></div>`).join("")}</div>
+        <div class="ref-grid">${items.map(r => `<div class="ref-card"><div class="ref-icon">${iconFor(r.icon, "resource")}</div><div class="ref-info"><h4>${r.name}</h4><p>${r.desc}</p></div><button class="help-btn" onclick="showResInfo('${r.k}')" aria-label="Подробнее: ${r.name}">?</button></div>`).join("")}</div>
       `).join("");
     }
   }
@@ -903,28 +903,28 @@ function renderRefs() {
 window.showUnitInfo = (key) => {
   const u = UNIT_TYPES[key];
   if (!u) return;
-  $("#info-title").textContent = u.icon + " " + u.name;
+  $("#info-title").innerHTML = iconFor(u.icon, "unit") + " " + escapeHTML(u.name);
   $("#info-body").innerHTML = `
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Эпоха:</b> ${u.era}</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Технология:</b> ${u.tech}</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Описание:</b> ${u.desc}</div>
-    <div style="margin-bottom:6px"><b style="color:var(--muted)">❤️ HP:</b> ${u.hp}</div>
-    <div style="margin-bottom:6px"><b style="color:var(--muted)">⚔️ Атака:</b> ${u.atk}</div>
-    <div style="margin-bottom:6px"><b style="color:var(--muted)">🛡️ Защита:</b> ${u.def}</div>
-    <div style="margin-bottom:6px"><b style="color:var(--muted)">💰 Стоимость:</b> ${u.cost} золота</div>
+    <div style="margin-bottom:6px"><b style="color:var(--muted)">${icon("heart")} HP:</b> ${u.hp}</div>
+    <div style="margin-bottom:6px"><b style="color:var(--muted)">${icon("sword")} Атака:</b> ${u.atk}</div>
+    <div style="margin-bottom:6px"><b style="color:var(--muted)">${icon("shield")} Защита:</b> ${u.def}</div>
+    <div style="margin-bottom:6px"><b style="color:var(--muted)">${icon("coin")} Стоимость:</b> ${u.cost} золота</div>
   `;
   $("#modal-info").classList.add("show");
 };
 window.showBldInfo = (key) => {
   const d = DISTRICT_TYPES[key];
   if (!d) return;
-  $("#info-title").textContent = d.icon + " " + d.name;
+  $("#info-title").innerHTML = iconFor(d.icon, "building") + " " + escapeHTML(d.name);
   $("#info-body").innerHTML = `
     <div style="margin-bottom:10px">Лимит районов: 1 на каждые 500 000 жителей, минимум 1 место. Районы не увеличивают население.</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Здания:</b></div>
     ${d.buildings.map(b => `<div style="margin-bottom:8px;padding:8px;background:var(--panel2);border-radius:6px">
       <div style="display:flex;justify-content:space-between">
-        <b>${b.icon} ${b.name}</b>
+        <b>${iconFor(b.icon, "building")} ${b.name}</b>
         <span style="font-size:11px;color:var(--war)">Нужно: ${b.reqPop.toLocaleString('ru-RU')} жит.</span>
       </div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px">${b.desc}</div>
@@ -935,7 +935,7 @@ window.showBldInfo = (key) => {
 window.showResInfo = (key) => {
   const r = RESOURCE_TYPES[key];
   if (!r) return;
-  $("#info-title").textContent = r.icon + " " + r.name;
+  $("#info-title").innerHTML = iconFor(r.icon, "resource") + " " + escapeHTML(r.name);
   $("#info-body").innerHTML = `
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Категория:</b> ${r.cat}</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Эффект:</b> ${r.desc}</div>
@@ -957,24 +957,24 @@ function renderMaps() {
     <div class="card" style="padding:12px">
       <div class="row" style="justify-content:space-between;margin-bottom:12px">
         <div class="map-tabs">
-          ${maps.map(m => `<button class="map-tab ${m.id===mapState.mapId?'active':''}" data-id="${m.id}">🖼️ ${escapeHTML(m.name)} <span class="del" onclick="event.stopPropagation();delMap('${m.id}')">✕</span></button>`).join("")}
+          ${maps.map(m => `<button class="map-tab ${m.id===mapState.mapId?'active':''}" data-id="${m.id}">${icon("image")} ${escapeHTML(m.name)} <span class="del" onclick="event.stopPropagation();delMap('${m.id}')">${icon("close")}</span></button>`).join("")}
         </div>
         <button class="primary" id="map-add-btn">+ Новая карта</button>
       </div>
 
       <div class="map-toolbar" style="margin-bottom:12px;justify-content:space-between;background:var(--panel2);padding:10px;border-radius:8px">
         <div style="display:flex;gap:6px;flex-wrap:wrap" id="marker-tools">
-          <button data-type="city" class="${mapState.currentType==='city'?'active':''}">🏙️ Город</button>
-          <button data-type="capital" class="${mapState.currentType==='capital'?'active':''}">🏛️ Столица</button>
-          <button data-type="fort" class="${mapState.currentType==='fort'?'active':''}">🏰 Крепость</button>
-          <button data-type="port" class="${mapState.currentType==='port'?'active':''}">⚓ Порт</button>
-          <button data-type="resource" class="${mapState.currentType==='resource'?'active':''}">💎 Ресурс</button>
-          <button data-type="battle" class="${mapState.currentType==='battle'?'active':''}">⚔️ Битва</button>
-          <button data-type="event" class="${mapState.currentType==='event'?'active':''}">✨ Событие</button>
-          <button data-type="custom" class="${mapState.currentType==='custom'?'active':''}">📍 Метка</button>
+          <button data-type="city" class="${mapState.currentType==='city'?'active':''}">${icon("city")} Город</button>
+          <button data-type="capital" class="${mapState.currentType==='capital'?'active':''}">${icon("capital")} Столица</button>
+          <button data-type="fort" class="${mapState.currentType==='fort'?'active':''}">${icon("castle")} Крепость</button>
+          <button data-type="port" class="${mapState.currentType==='port'?'active':''}">${icon("port")} Порт</button>
+          <button data-type="resource" class="${mapState.currentType==='resource'?'active':''}">${icon("resource")} Ресурс</button>
+          <button data-type="battle" class="${mapState.currentType==='battle'?'active':''}">${icon("sword")} Битва</button>
+          <button data-type="event" class="${mapState.currentType==='event'?'active':''}">${icon("event")} Событие</button>
+          <button data-type="custom" class="${mapState.currentType==='custom'?'active':''}">${icon("marker")} Метка</button>
         </div>
         <div style="display:flex;gap:6px">
-          <button id="btn-upload-map">📤 Загрузить</button>
+          <button id="btn-upload-map">${icon("upload")} Загрузить</button>
           <button id="btn-clear-map" class="danger">Очистить</button>
         </div>
       </div>
@@ -1018,7 +1018,7 @@ function renderMaps() {
       el.style.left = m.x + "px";
       el.style.top = m.y + "px";
       el.style.pointerEvents = "auto";
-      el.innerHTML = `<span class="marker-icon">${escapeHTML(m.icon || "📍")}</span><span class="marker-label">${escapeHTML(m.name)}</span>`;
+      el.innerHTML = `<span class="marker-icon">${iconFor(m.icon, "marker")}</span><span class="marker-label">${escapeHTML(m.name)}</span>`;
       el.tabIndex = 0;
       el.setAttribute("role", "button");
       el.setAttribute("aria-label", "Открыть метку: " + m.name);
@@ -1097,14 +1097,14 @@ function renderMaps() {
       const y = (e.clientY - rect.top - mapState.ty) / mapState.scale;
 
       const type = mapState.currentType;
-      let icon = "📍", name = "Метка";
-      if (type==="city") { icon="🏙️"; name="Город"; }
-      else if (type==="capital") { icon="🏛️"; name="Столица"; }
-      else if (type==="fort") { icon="🏰"; name="Крепость"; }
-      else if (type==="port") { icon="⚓"; name="Порт"; }
-      else if (type==="resource") { icon="💎"; name="Ресурс"; }
-      else if (type==="battle") { icon="⚔️"; name="Битва"; }
-      else if (type==="event") { icon="✨"; name="Событие"; }
+      let icon = "marker", name = "Метка";
+      if (type==="city") { icon="city"; name="Город"; }
+      else if (type==="capital") { icon="capital"; name="Столица"; }
+      else if (type==="fort") { icon="castle"; name="Крепость"; }
+      else if (type==="port") { icon="port"; name="Порт"; }
+      else if (type==="resource") { icon="resource"; name="Ресурс"; }
+      else if (type==="battle") { icon="sword"; name="Битва"; }
+      else if (type==="event") { icon="event"; name="Событие"; }
 
       const newMarker = { id: "m" + Date.now(), x, y, icon, name, desc: "", type };
       if (!map.markers) map.markers = [];
@@ -1147,7 +1147,7 @@ function renderMaps() {
       const marker = (map.markers || []).find(m => m.id === markerId);
       if (!marker) return;
 
-      $("#info-title").textContent = marker.icon + " " + marker.name;
+      $("#info-title").innerHTML = iconFor(marker.icon, "marker") + " " + escapeHTML(marker.name);
       $("#info-body").innerHTML = `
         <div class="form-row"><label for="mm-icon">Иконка</label><input id="mm-icon" value="${escapeHTML(marker.icon)}"></div>
         <div class="form-row"><label for="mm-name">Название</label><input id="mm-name" value="${escapeHTML(marker.name)}"></div>
@@ -1160,7 +1160,7 @@ function renderMaps() {
       $("#modal-info").classList.add("show");
 
       $("#mm-save").onclick = () => {
-        marker.icon = $("#mm-icon").value || "📍";
+        marker.icon = $("#mm-icon").value || "marker";
         marker.name = $("#mm-name").value || "Метка";
         marker.desc = $("#mm-desc").value;
         const city = state.cities.find(c => c.id === marker.cityId || c.markerId === marker.id);
@@ -1178,7 +1178,7 @@ function renderMaps() {
   }
 
   $("#map-add-btn").onclick = () => {
-    $("#info-title").textContent = "🗺️ Новая карта";
+    $("#info-title").innerHTML = icon("map") + " Новая карта";
     $("#info-body").innerHTML = `
       <div class="form-row"><label for="new-map-name">Название карты</label><input id="new-map-name" placeholder="Карта мира..."></div>
       <div class="form-row"><label for="new-map-url">Ссылка на изображение (URL)</label><input id="new-map-url" placeholder="https://..."></div>
@@ -1278,7 +1278,7 @@ function renderMaps() {
 function renderDice() {
   $("#view-dice").innerHTML = `
     <div class="card">
-      <h3>🎲 Кубики</h3>
+      <h3>${icon("dice")} Кубики</h3>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px">
         ${[4,6,8,10,12,20,100].map(d => `<button class="d${d}" style="flex:1;padding:16px;font-size:18px">d${d}</button>`).join("")}
       </div>
@@ -1312,7 +1312,7 @@ function renderDice() {
 function renderLog() {
   $("#view-log").innerHTML = `
     <div class="card">
-      <h3>📜 Журнал событий</h3>
+      <h3>${icon("scroll")} Журнал событий</h3>
       <div style="background:var(--panel2);padding:10px;border-radius:8px;margin-bottom:10px;display:flex;gap:6px">
         <input class="input" id="log-input" aria-label="Новое событие" placeholder="Записать событие..." style="flex:1">
         <button class="primary" id="log-add">Добавить</button>
@@ -1333,7 +1333,7 @@ function renderLog() {
 function renderNotes() {
   $("#view-notes").innerHTML = `
     <div class="card">
-      <h3>📝 Личные заметки</h3>
+      <h3>${icon("note")} Личные заметки</h3>
       <textarea id="notes-area" aria-label="Личные заметки" style="width:100%;height:400px;background:var(--panel2);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:12px;font-family:inherit;font-size:14px;resize:vertical">${escapeHTML(state.notes || "")}</textarea>
     </div>
   `;

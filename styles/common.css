@@ -16,6 +16,7 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.6 var(
 a { color: inherit; text-underline-offset: 4px; }
 button, input, select, textarea { font: inherit; }
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--text); padding: 9px 15px; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; transition: background .15s, border-color .15s, transform .15s; }
+.app-icon { display: inline-block; width: 1em; height: 1em; flex: 0 0 auto; vertical-align: -.16em; }
 button:hover, .button:hover { background: var(--panel2); border-color: var(--accent); }
 button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
 button.primary:hover, .button.primary:hover { filter: brightness(1.1); }
@@ -41,14 +42,14 @@ h4 { font-size: 14px; }
 .row { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .brand { display: flex; align-items: center; gap: 11px; text-decoration: none; font-size: 20px; font-family: var(--display); letter-spacing: 2px; font-weight: 700; line-height: 1.2; }
 .brand small { display: block; font: 10px/1.7 var(--sans); letter-spacing: .6px; color: var(--muted); }
-.brand-mark { display: grid; place-items: center; flex-shrink: 0; width: 41px; height: 46px; border: 1px solid var(--accent); color: var(--accent); font-size: 30px; clip-path: polygon(0 0,100% 0,100% 80%,50% 100%,0 80%); background: var(--panel2); }
+.brand-mark { display: grid; place-items: center; flex-shrink: 0; width: 41px; height: 46px; border: 1px solid var(--accent); color: var(--accent); clip-path: polygon(0 0,100% 0,100% 80%,50% 100%,0 80%); background: var(--panel2); }
+.brand-mark .app-icon { width: 30px; height: 30px; }
 .site-header { min-height: 100px; border-top: var(--era-border, 1px) var(--accent); border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px 24px; padding: 20px max(24px, calc((100vw - 1280px)/2)); }
 .appearance-controls { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 10px 16px; min-width: 0; }
 .theme-control { display: flex; align-items: center; gap: 8px; min-width: 0; color: var(--muted); font-size: 11px; }
 .theme-control select { min-width: 0; max-width: 210px; padding: 7px 9px; font-size: 11px; }
-.era-ornament { display: block; color: var(--accent); font: 20px/1.6 var(--display); letter-spacing: 8px; }
-.era-ornament::before { content: var(--era-symbols, "◈ · ✦ · ◇"); }
-.era-glyph { flex-shrink: 0; font-size: 29px; color: var(--accent); }
+.era-ornament { display: block; width: 92px; height: 16px; color: var(--accent); background: currentColor; clip-path: polygon(0 45%,38% 45%,45% 0,52% 45%,100% 45%,100% 55%,52% 55%,45% 100%,38% 55%,0 55%); }
+.era-glyph { display: inline-flex; flex-shrink: 0; font-size: 29px; color: var(--accent); }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 28px; font-size: 13px; }
 .site-header nav a { text-decoration: none; }
 .site-header nav a:hover { color: var(--accent); }
@@ -56,7 +57,8 @@ h4 { font-size: 14px; }
 .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 40px; padding: 10px 0 32px; }
 .page-heading h1 { margin-bottom: 20px; }
 .page-heading p { color: var(--muted); max-width: 550px; }
-.heading-seal { display: grid; place-items: center; color: var(--accent); border: 1px solid var(--line); border-radius: 50%; width: 150px; height: 150px; font-size: 70px; flex-shrink: 0; outline: 1px solid var(--line); outline-offset: 12px; }
+.heading-seal { display: grid; place-items: center; color: var(--accent); border: 1px solid var(--line); border-radius: 50%; width: 150px; height: 150px; flex-shrink: 0; outline: 1px solid var(--line); outline-offset: 12px; }
+.heading-seal .app-icon { width: 70px; height: 70px; }
 .site-footer { border-top: 1px solid var(--line); display: flex; justify-content: space-between; gap: 16px; padding: 24px max(24px, calc((100vw - 1232px)/2)); color: var(--muted); font-size: 12px; }
 .tabs { display: flex; gap: 5px; flex-wrap: wrap; }
 .tab-btn { background: transparent; border-color: transparent; }
