@@ -8,7 +8,7 @@
     city: '<path d="M3 21h18M5 21V9l5-4v16M10 21V3l5 3v15M15 21v-9l4 3v6"/><path d="M7 12h1m4-5h1m0 5h1m3 5h1"/>',
     capital: '<path d="M3 21h18M5 18h14M7 18v-7h10v7M4 11h16L12 4 4 11Zm4 0v7m4-7v7m4-7v7"/>',
     castle: '<path d="M4 21V8h3V5h3v3h4V5h3v3h3v13M3 21h18M8 21v-5h8v5"/>',
-    sword: '<path d="m14 4 6 6M5 19l9-9 3 3-9 9H5v-3Z"/><path d="m11 7 6 6M4 4l5 5"/>',
+    sword: '<path d="M12 2 15 6v8H9V6l3-4Z"/><path d="M12 6v6M6 14h12M10 14v7h4v-7M9 21h6"/>',
     shield: '<path d="M12 3 20 6v5c0 5-3.4 8.6-8 10-4.6-1.4-8-5-8-10V6l8-3Z"/><path d="m8 12 2.5 2.5L16 9"/>',
     map: '<path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z"/><path d="M9 3v15m6-12v15"/>',
     dice: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke-linecap="round" stroke-width="3"/>',
