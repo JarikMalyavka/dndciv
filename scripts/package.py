@@ -55,6 +55,7 @@ def build(source=ROOT, output=ROOT):
             files[asset] = source_bytes(source, asset)
         files["launcher.py"] = source_bytes(source, "scripts/launcher.py")
         files["start.bat"] = source_bytes(source, "scripts/start.bat")
+        files["bootstrap.ps1"] = source_bytes(source, "scripts/bootstrap.ps1")
         destination = output / role
         old_files = set()
         if destination.is_symlink():

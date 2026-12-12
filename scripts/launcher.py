@@ -4,6 +4,7 @@ import argparse
 import json
 import mimetypes
 import re
+import runpy
 import secrets
 import sys
 import threading
@@ -275,9 +276,14 @@ def run(root, open_browser=True, port=None, **timings):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-browser", action="store_true", help="print the URL without opening a browser")
+    parser.add_argument("--role", choices=PORTS, help="build and launch a role from the source project")
     args = parser.parse_args()
     try:
-        run(Path(__file__).resolve().parent, open_browser=not args.no_browser)
+        root = Path(__file__).resolve().parent
+        if args.role:
+            runpy.run_path(str(root / "package.py"))["build"]()
+            root = root.parent / args.role
+        run(root, open_browser=not args.no_browser)
     except (OSError, ValueError, RuntimeError) as error:
         print(f"Launch failed: {error}", file=sys.stderr)
         return 1

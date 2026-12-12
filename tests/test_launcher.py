@@ -1,12 +1,18 @@
+import hashlib
 import http.client
 import importlib.util
 import json
+import re
+import shutil
 import socket
+import subprocess
 import tempfile
 import threading
 import time
 import unittest
+import zipfile
 from pathlib import Path
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
 
@@ -39,6 +45,7 @@ class PackageTests(unittest.TestCase):
                 path.write_text(f"{role}/{name}", encoding="utf-8")
         (root / "scripts" / "launcher.py").write_text("# launcher", encoding="utf-8")
         (root / "scripts" / "start.bat").write_text("@echo off", encoding="utf-8")
+        (root / "scripts" / "bootstrap.ps1").write_text("# bootstrap", encoding="utf-8")
 
     def test_builds_independent_role_folders_and_injects_lifecycle(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -58,8 +65,41 @@ class PackageTests(unittest.TestCase):
                 self.assertNotIn("Справочник ГМа.html", html)
                 self.assertTrue((folder / "launcher.py").is_file())
                 self.assertTrue((folder / "start.bat").is_file())
+                self.assertEqual("# bootstrap", (folder / "bootstrap.ps1").read_text(encoding="utf-8"))
             self.assertFalse((output / "player" / "scripts" / "gm.js").exists())
             self.assertFalse((output / "gm" / "scripts" / "player.js").exists())
+
+    def test_root_launchers_build_and_select_the_role(self):
+        with tempfile.TemporaryDirectory(prefix="DnD Civ ") as temp:
+            root = Path(temp)
+            self.fixture_source(root)
+            (root / "scripts" / "package.py").write_bytes((SCRIPTS / "package.py").read_bytes())
+            for role in packager.ROLES:
+                with self.subTest(role=role), patch.object(launcher, "__file__", str(root / "scripts" / "launcher.py")), patch.object(launcher, "run") as run, patch("sys.argv", ["launcher.py", "--role", role, "--no-browser"]):
+                    self.assertEqual(0, launcher.main())
+                    run.assert_called_once_with(root / role, open_browser=False)
+                    self.assertEqual(role, launcher.package_files(root / role)[0])
+                bat = (SCRIPTS.parent / f"{role}.bat").read_text(encoding="utf-8")
+                self.assertEqual(f'@call "%~dp0scripts\\start.bat" --role {role}', bat.strip())
+
+    def test_root_launch_reports_packaging_failure_without_starting_server(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            self.fixture_source(root)
+            (root / "scripts" / "package.py").write_bytes((SCRIPTS / "package.py").read_bytes())
+            (root / "player").mkdir()
+            personal = root / "player" / "save.json"
+            personal.write_text("keep", encoding="utf-8")
+            with patch.object(launcher, "__file__", str(root / "scripts" / "launcher.py")), patch.object(launcher, "run") as run, patch("sys.argv", ["launcher.py", "--role", "player"]), patch("sys.stderr") as stderr:
+                self.assertEqual(1, launcher.main())
+                run.assert_not_called()
+                self.assertIn("refusing nonempty folder", stderr.write.call_args_list[0].args[0])
+            self.assertEqual("keep", personal.read_text(encoding="utf-8"))
+
+    def test_standalone_launch_still_uses_its_own_folder(self):
+        with patch.object(launcher, "run") as run, patch("sys.argv", ["launcher.py"]):
+            self.assertEqual(0, launcher.main())
+            run.assert_called_once_with(SCRIPTS, open_browser=True)
 
     def test_refuses_unowned_output_and_symlinked_source(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -79,6 +119,45 @@ class PackageTests(unittest.TestCase):
             (root / "scripts" / "game.js").symlink_to(target)
             with self.assertRaisesRegex(ValueError, "symlink"):
                 packager.build(root, output)
+
+
+@unittest.skipUnless(shutil.which("powershell.exe"), "requires Windows PowerShell")
+class BootstrapTests(unittest.TestCase):
+    def test_download_verification_and_existing_folder_protection(self):
+        for scenario in ("valid", "tampered", "existing"):
+            with self.subTest(scenario=scenario), tempfile.TemporaryDirectory(prefix="DnD Civ ") as temp:
+                root = Path(temp)
+                archive = root / "fixture.zip"
+                with zipfile.ZipFile(archive, "w") as fixture:
+                    fixture.writestr("python.exe", "test runtime")
+                digest = hashlib.sha256(archive.read_bytes()).hexdigest()
+                script = (SCRIPTS / "bootstrap.ps1").read_text(encoding="utf-8")
+                (root / "bootstrap.ps1").write_text(re.sub(r"[a-f0-9]{64}", digest, script), encoding="utf-8")
+                (root / "test.ps1").write_text('''
+param([string]$Bootstrap, [string]$Fixture)
+function Invoke-WebRequest {
+    param([switch]$UseBasicParsing, [string]$Uri, [string]$OutFile)
+    Copy-Item -LiteralPath $Fixture -Destination $OutFile
+}
+& $Bootstrap
+exit $LASTEXITCODE
+''', encoding="utf-8")
+                runtime = root / ".runtime"
+                if scenario == "tampered":
+                    archive.write_bytes(b"corrupted download")
+                if scenario == "existing":
+                    runtime.mkdir()
+                    (runtime / "personal.txt").write_text("keep", encoding="utf-8")
+                result = subprocess.run(["powershell.exe", "-NoLogo", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(root / "test.ps1"), str(root / "bootstrap.ps1"), str(archive)], capture_output=True, text=True, timeout=30)
+                self.assertEqual(0 if scenario == "valid" else 1, result.returncode, result.stdout + result.stderr)
+                self.assertEqual([], list(root.glob(".runtime-*")))
+                if scenario == "valid":
+                    self.assertEqual("test runtime", (runtime / "python.exe").read_text(encoding="utf-8"))
+                elif scenario == "tampered":
+                    self.assertFalse(runtime.exists())
+                    self.assertIn("SHA-256", result.stdout)
+                else:
+                    self.assertEqual("keep", (runtime / "personal.txt").read_text(encoding="utf-8"))
 
 
 class LauncherTests(unittest.TestCase):
