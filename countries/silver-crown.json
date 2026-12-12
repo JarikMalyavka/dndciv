@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "name": "Королевство Серебряной Короны",
+  "description": "Под сенью замков растут университеты и гильдии. Серебряные рудники кормят казну, а магические рощи хранят старые клятвы.",
+  "emblem": "⚜",
+  "theme": "auto",
+  "gold": 650,
+  "sci": 120,
+  "cult": 100,
+  "prod": 0,
+  "techs": {
+    "tech:ancient-A1": true,
+    "tech:ancient-A2": true,
+    "tech:ancient-A3": true,
+    "tech:ancient-A4": true,
+    "tech:ancient-A5": true,
+    "tech:ancient-A6": true,
+    "tech:ancient-A7": true,
+    "tech:ancient-A8": true,
+    "tech:ancient-B1": true,
+    "tech:ancient-B2": true,
+    "tech:ancient-B3": true,
+    "tech:ancient-B4": true,
+    "tech:ancient-B5": true,
+    "tech:ancient-B6": true,
+    "tech:ancient-B7": true,
+    "tech:ancient-C1": true,
+    "tech:ancient-C2": true,
+    "tech:ancient-C3": true,
+    "tech:ancient-C4": true,
+    "tech:ancient-C5": true,
+    "tech:ancient-C6": true,
+    "tech:ancient-C7": true,
+    "tech:classical-A1": true,
+    "tech:classical-A2": true,
+    "tech:classical-A3": true,
+    "tech:classical-A4": true,
+    "tech:classical-A5": true,
+    "tech:classical-A6": true,
+    "tech:classical-A7": true,
+    "tech:classical-B1": true,
+    "tech:classical-B2": true,
+    "tech:classical-B3": true,
+    "tech:classical-B4": true,
+    "tech:classical-B5": true,
+    "tech:classical-B6": true,
+    "tech:classical-C1": true,
+    "tech:classical-C2": true,
+    "tech:classical-C3": true,
+    "tech:classical-C4": true,
+    "tech:classical-C5": true,
+    "tech:classical-C6": true,
+    "tech:classical-C7": true,
+    "tech:medieval-A1": true,
+    "tech:medieval-A2": true,
+    "tech:medieval-B1": true,
+    "tech:medieval-B2": true,
+    "tech:medieval-C1": true,
+    "tech:medieval-C2": true
+  },
+  "civics": {
+    "civic:ancient-A1": true,
+    "civic:ancient-A2": true,
+    "civic:ancient-A3": true,
+    "civic:ancient-A4": true,
+    "civic:ancient-A5": true,
+    "civic:ancient-B1": true,
+    "civic:ancient-B2": true,
+    "civic:ancient-B3": true,
+    "civic:classical-A1": true,
+    "civic:classical-A2": true,
+    "civic:classical-A3": true,
+    "civic:classical-A4": true,
+    "civic:classical-A5": true,
+    "civic:classical-A6": true,
+    "civic:classical-B1": true,
+    "civic:classical-B2": true,
+    "civic:classical-B3": true,
+    "civic:classical-B4": true,
+    "civic:classical-B5": true,
+    "civic:medieval-A1": true,
+    "civic:medieval-A2": true,
+    "civic:medieval-A3": true,
+    "civic:medieval-A4": true
+  },
+  "resources": {
+    "wood": 10,
+    "stone": 5
+  },
+  "cities": [
+    {
+      "id": "c-crown",
+      "name": "Венценосный",
+      "type": "capital",
+      "population": 9,
+      "defense": 5,
+      "resources": {
+        "silver": 2,
+        "iron": 2,
+        "moonstone": 1
+      },
+      "districtsData": [
+        {
+          "type": "center",
+          "buildings": [
+            "palace",
+            "monument"
+          ]
+        },
+        {
+          "type": "science",
+          "buildings": [
+            "library",
+            "university"
+          ]
+        },
+        {
+          "type": "trade",
+          "buildings": [
+            "market",
+            "bank"
+          ]
+        },
+        {
+          "type": "military",
+          "buildings": [
+            "barracks",
+            "armory"
+          ]
+        }
+      ],
+      "desc": "Столица рыцарей и учёных.",
+      "markerId": null
+    },
+    {
+      "id": "c-grove",
+      "name": "Лунная роща",
+      "type": "city",
+      "population": 5,
+      "defense": 5,
+      "resources": {
+        "darkwood": 2,
+        "herbs": 2,
+        "arcane": 1
+      },
+      "districtsData": [
+        {
+          "type": "religious",
+          "buildings": [
+            "temple"
+          ]
+        },
+        {
+          "type": "science",
+          "buildings": [
+            "library"
+          ]
+        },
+        {
+          "type": "park",
+          "buildings": [
+            "garden"
+          ]
+        }
+      ],
+      "desc": "Приграничный город у зачарованного леса.",
+      "markerId": null
+    }
+  ],
+  "armies": [],
+  "maps": [],
+  "notes": "",
+  "log": [
+    {
+      "time": "Начало летописи",
+      "text": "Основана держава «Королевство Серебряной Короны». Продолжение истории — за вами."
+    }
+  ],
+  "diceLog": [],
+  "treeTab": "tech",
+  "treeView": "cols",
+  "activeMapId": null,
+  "currentYear": 312,
+  "baseGoldIncome": 5,
+  "baseSciIncome": 5,
+  "baseCultIncome": 5,
+  "showCityResources": {},
+  "tagline": "РЫЦАРСКИЕ ОРДЕНА · ДРЕВНЯЯ МАГИЯ",
+  "startingEra": "medieval"
+}

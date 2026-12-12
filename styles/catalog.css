@@ -1,0 +1,75 @@
+.landing-hero { display: grid; grid-template-columns: 1.25fr 1fr; min-height: 400px; align-items: center; position: relative; padding: 24px 0 50px; }
+.hero-copy { z-index: 1; }
+.hero-copy h1 { font-size: clamp(38px, 4.5vw, 67px); margin-bottom: 22px; }
+.hero-copy h1 em { font-weight: 500; color: var(--accent); }
+.hero-copy > p { color: var(--muted); line-height: 1.9; font-size: 14px; margin-bottom: 28px; }
+.hero-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 24px; }
+.hero-actions .button { padding: 13px 20px; }
+.text-link { text-decoration: none; font-weight: 500; font-size: 13px; }
+.text-link:hover { color: var(--accent); }
+.hero-footnote { display: block; margin-top: 23px; color: var(--muted); font-size: 10px; }
+.hero-cartography { position: absolute; width: 67%; top: 5px; right: -10px; height: 390px; pointer-events: none; }
+.hero-cartography::before { content: ""; position: absolute; inset: 30px 0; background: var(--accent); mask: url('world-mask.png') center / contain no-repeat; opacity: .22; }
+.map-compass { position: absolute; right: 30px; bottom: 28px; font-size: 52px; color: var(--accent); opacity: .65; }
+.map-label { position: absolute; top: 16px; right: 20px; font-family: var(--display); font-size: 12px; letter-spacing: 4px; color: var(--accent); }
+.map-coordinates { position: absolute; bottom: 0; right: 25px; color: var(--muted); font-size: 9px; letter-spacing: 2px; }
+.epoch-section { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 8px 0 16px; margin-bottom: 40px; }
+.epoch-section .section-heading { margin: 20px 0 22px; }
+.epoch-section h2 { font-size: 26px; }
+.epoch-picker { display: grid; grid-template-columns: repeat(8,minmax(0,1fr)); gap: 8px; }
+.epoch-option { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; min-height: 130px; padding: 12px; font-size: 10px; font-weight: 500; line-height: 1.4; border-radius: var(--radius); border-top: var(--era-border) var(--accent); background: var(--era-pattern), var(--panel); background-size: var(--era-pattern-size); }
+.epoch-option.active { outline: 2px solid var(--accent); outline-offset: 2px; }
+.epoch-option.active::after { content: "✓"; position: absolute; top: 8px; right: 8px; color: var(--text); }
+.epoch-option.active { border-color: var(--accent); background: var(--panel2); }
+.epoch-number { color: var(--muted); font-size: 9px; letter-spacing: 1px; }
+.epoch-icon { font-size: 25px; color: var(--accent); margin: 10px 0; }
+#epoch-description { margin: 14px 0 0; letter-spacing: .3px; }
+.country-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 22px; margin-top: 24px; }
+.country-card { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; color: var(--text); min-width: 0; display: flex; flex-direction: column; }
+.country-art { position: relative; height: 190px; display: grid; place-items: center; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.country-art::before { content: ''; position: absolute; inset: 0; background: var(--accent); mask: url('world-mask.png') center / contain no-repeat; opacity: .18; }
+.country-art::after { content: ''; position: absolute; inset: 14px; border: 1px solid var(--line); pointer-events: none; }
+.country-index { position: absolute; top: 25px; left: 26px; font-size: 8px; letter-spacing: 1.3px; color: var(--muted); }
+.country-emblem { position: relative; display: grid; place-items: center; width: 65px; height: 80px; font-size: 36px; color: var(--on-accent); background: var(--accent); clip-path: polygon(0 0,100% 0,100% 73%,50% 100%,0 73%); margin-top: 10px; }
+.country-art-label { position: absolute; bottom: 25px; text-transform: uppercase; font-size: 8px; letter-spacing: 1.5px; }
+.country-copy { padding: 24px; display: flex; flex: 1; flex-direction: column; }
+.country-copy .eyebrow { font-size: 8px; letter-spacing: 1px; }
+.country-copy h3 { font-family: var(--display); font-size: 25px; line-height: 1.2; font-weight: 500; margin-bottom: 13px; }
+.country-copy p { font-size: 12px; color: var(--muted); min-height: 60px; }
+.country-facts { display: flex; gap: 13px; flex-wrap: wrap; font-size: 10px; color: var(--muted); padding: 15px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin-top: auto; }
+.country-actions { display: flex; align-items: center; gap: 15px; justify-content: space-between; padding-top: 20px; }
+.country-actions .button { flex: 1; font-size: 11px; padding: 10px; }
+.json-download { font-size: 10px; text-decoration: none; }
+.feature-strip { display: grid; grid-template-columns: repeat(3,1fr); gap: 40px; margin-top: 65px; border-top: 1px solid var(--line); padding-top: 30px; }
+.feature-strip span { font-size: 9px; letter-spacing: 1.4px; color: var(--muted); }
+.feature-strip h3 { margin: 15px 0 10px; font-family: var(--display); font-size: 21px; font-weight: 500; }
+.feature-strip p { font-size: 12px; color: var(--muted); }
+.catalog-notice { padding: 14px 18px; border-left: 2px solid var(--accent); background: var(--panel2); font-size: 12px; color: var(--muted); }
+.create-country { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 20px; border: 1px dashed var(--line); padding: 30px; margin: 30px 0 45px; }
+.create-country h2 { font-size: 29px; }
+.create-country p { max-width: 520px; font-size: 13px; margin-bottom: 0; }
+@media (max-width: 950px) {
+  .country-grid { gap: 14px; }
+  .country-copy { padding: 18px; }
+  .country-copy h3 { font-size: 22px; }
+  .epoch-picker { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .epoch-option { min-height: 100px; }
+  .landing-hero { min-height: 365px; }
+}
+@media (max-width: 700px) {
+  .landing-hero { display: block; padding-bottom: 34px; }
+  .hero-cartography { width: 100%; right: -15px; opacity: .25; }
+  .map-label, .map-coordinates { display: none; }
+  .hero-copy { position: relative; }
+  .hero-actions { gap: 16px; }
+  .hero-actions .button { padding: 11px 15px; font-size: 12px; }
+  .epoch-section .section-heading { flex-direction: column; align-items: flex-start; }
+  .epoch-section h2 { font-size: 24px; }
+  .epoch-option { padding: 10px; font-size: 9px; min-width: 0; overflow-wrap: anywhere; }
+  .country-grid { grid-template-columns: 1fr; gap: 20px; }
+  .country-art { height: 180px; }
+  .country-copy { padding: 22px; }
+  .country-copy p { min-height: 0; }
+  .feature-strip { grid-template-columns: 1fr; gap: 18px; margin-top: 38px; }
+  .create-country { padding: 22px; }
+}

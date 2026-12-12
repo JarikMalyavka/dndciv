@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru" data-era="ancient">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="../styles/icon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Каталог стартовых цивилизаций DnD Civ и JSON-шаблон для создания собственной страны.">
+  <title>Цивилизации · DnD Civ</title>
+  <link rel="stylesheet" href="../styles/common.css">
+  <link rel="stylesheet" href="../styles/epochs.css">
+  <link rel="stylesheet" href="../styles/catalog.css">
+  <script src="../scripts/game.js" defer></script>
+  <script src="../scripts/appearance.js" defer></script>
+  <script src="../scripts/boot.js" defer></script>
+</head>
+<body data-page="catalog">
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="site-header"><a class="brand" href="../index.html"><span class="brand-mark" aria-hidden="true">◈</span><span>DND CIV<small>Летопись цивилизаций</small></span></a><nav aria-label="Основная навигация"><a href="../Справочник ГМа.html">Справочник мастера</a><a href="../Хаб игрока.html">Моя держава ↗</a></nav></header>
+  <main class="page-shell" id="main" tabindex="-1">
+    <div class="page-heading"><div><span class="eyebrow">АТЛАС ВЫМЫШЛЕННОГО МИРА</span><h1>Чьё знамя<br>поднимете вы<span class="accent">?</span></h1><p>Выберите точку отсчёта. Каждая держава — готовый JSON-файл с городами, ресурсами и исследованиями.</p></div><div class="heading-seal" aria-hidden="true">⚑</div></div>
+    <p class="catalog-notice">При выборе страны штаб запросит подтверждение замены текущей игры. Сначала скачайте её через «Экспорт». Каталог не хранит отдельные партии.</p>
+    <div id="country-grid" class="country-grid" aria-live="polite"><p class="muted">Загружаем летописи…</p></div>
+    <section class="create-country"><div><span class="eyebrow">ВАША СТРАНА · ВАШИ ПРАВИЛА</span><h2>Начните с чистого листа</h2><p class="muted">Пустая держава с начальной казной. Назовите её, основывайте поселения и напишите свою историю.</p></div><div class="hero-actions"><a class="button primary" href="../Хаб игрока.html?country=template.json">Создать цивилизацию →</a><a class="text-link small-text" href="template.json" download>Скачать JSON-шаблон ↓</a></div></section>
+    <section class="epoch-section" aria-labelledby="epochs-title"><div class="section-heading"><h2 id="epochs-title">Облик каждой эпохи</h2></div><div id="epoch-picker" class="epoch-picker" aria-label="Предпросмотр оформления эпох"></div><p class="small-text muted" id="epoch-description" role="status"></p></section>
+    <noscript><p class="load-error">Включите JavaScript для загрузки каталога.</p></noscript>
+  </main>
+  <footer class="site-footer"><span>DND CIV · Атлас цивилизаций</span><a href="../index.html">На главную ↗</a></footer>
+</body>
+</html>

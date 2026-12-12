@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "name": "Союз речных племён",
+  "description": "На плодородных берегах рождается союз племён. Бронза, первые письмена и духи реки станут началом большой истории.",
+  "emblem": "◈",
+  "theme": "auto",
+  "gold": 120,
+  "sci": 120,
+  "cult": 100,
+  "prod": 0,
+  "techs": {
+    "tech:ancient-A1": true,
+    "tech:ancient-A2": true,
+    "tech:ancient-A3": true,
+    "tech:ancient-A4": true,
+    "tech:ancient-B1": true,
+    "tech:ancient-B2": true,
+    "tech:ancient-C1": true,
+    "tech:ancient-C2": true,
+    "tech:ancient-C3": true
+  },
+  "civics": {
+    "civic:ancient-A1": true,
+    "civic:ancient-A2": true,
+    "civic:ancient-A3": true
+  },
+  "resources": {
+    "wood": 10,
+    "stone": 5
+  },
+  "cities": [
+    {
+      "id": "c-river",
+      "name": "Речная заря",
+      "type": "capital",
+      "population": 3,
+      "defense": 5,
+      "resources": {
+        "wheat": 2,
+        "wood": 2,
+        "herbs": 1
+      },
+      "districtsData": [
+        {
+          "type": "center",
+          "buildings": [
+            "palace",
+            "monument"
+          ]
+        },
+        {
+          "type": "residential",
+          "buildings": [
+            "granary"
+          ]
+        }
+      ],
+      "desc": "Поселение у слияния двух рек.",
+      "markerId": null
+    },
+    {
+      "id": "c-reed",
+      "name": "Камышовый брод",
+      "type": "town",
+      "population": 2,
+      "defense": 5,
+      "resources": {
+        "fish": 2,
+        "clay": 1
+      },
+      "districtsData": [
+        {
+          "type": "center",
+          "buildings": [
+            "townhall"
+          ]
+        }
+      ],
+      "desc": "Рыбацкое поселение на древней переправе.",
+      "markerId": null
+    }
+  ],
+  "armies": [],
+  "maps": [],
+  "notes": "",
+  "log": [
+    {
+      "time": "Начало летописи",
+      "text": "Основана держава «Союз речных племён». Продолжение истории — за вами."
+    }
+  ],
+  "diceLog": [],
+  "treeTab": "tech",
+  "treeView": "cols",
+  "activeMapId": null,
+  "currentYear": 1,
+  "baseGoldIncome": 5,
+  "baseSciIncome": 5,
+  "baseCultIncome": 5,
+  "showCityResources": {},
+  "tagline": "ПЕРВЫЕ ПОСЕЛЕНИЯ · РЕЧНАЯ ДОЛИНА",
+  "startingEra": "ancient"
+}

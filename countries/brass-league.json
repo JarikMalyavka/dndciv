@@ -1,0 +1,251 @@
+{
+  "schemaVersion": 1,
+  "name": "Латунная Лига",
+  "description": "Союз вольных промышленных городов. Над каналами поднимается пар, големы работают в цехах, а железные дороги соединяют континент.",
+  "emblem": "⚙",
+  "theme": "auto",
+  "gold": 1200,
+  "sci": 120,
+  "cult": 100,
+  "prod": 0,
+  "techs": {
+    "tech:ancient-A1": true,
+    "tech:ancient-A2": true,
+    "tech:ancient-A3": true,
+    "tech:ancient-A4": true,
+    "tech:ancient-A5": true,
+    "tech:ancient-A6": true,
+    "tech:ancient-A7": true,
+    "tech:ancient-A8": true,
+    "tech:ancient-B1": true,
+    "tech:ancient-B2": true,
+    "tech:ancient-B3": true,
+    "tech:ancient-B4": true,
+    "tech:ancient-B5": true,
+    "tech:ancient-B6": true,
+    "tech:ancient-B7": true,
+    "tech:ancient-C1": true,
+    "tech:ancient-C2": true,
+    "tech:ancient-C3": true,
+    "tech:ancient-C4": true,
+    "tech:ancient-C5": true,
+    "tech:ancient-C6": true,
+    "tech:ancient-C7": true,
+    "tech:classical-A1": true,
+    "tech:classical-A2": true,
+    "tech:classical-A3": true,
+    "tech:classical-A4": true,
+    "tech:classical-A5": true,
+    "tech:classical-A6": true,
+    "tech:classical-A7": true,
+    "tech:classical-B1": true,
+    "tech:classical-B2": true,
+    "tech:classical-B3": true,
+    "tech:classical-B4": true,
+    "tech:classical-B5": true,
+    "tech:classical-B6": true,
+    "tech:classical-C1": true,
+    "tech:classical-C2": true,
+    "tech:classical-C3": true,
+    "tech:classical-C4": true,
+    "tech:classical-C5": true,
+    "tech:classical-C6": true,
+    "tech:classical-C7": true,
+    "tech:medieval-A1": true,
+    "tech:medieval-A2": true,
+    "tech:medieval-A3": true,
+    "tech:medieval-A4": true,
+    "tech:medieval-A5": true,
+    "tech:medieval-A6": true,
+    "tech:medieval-A7": true,
+    "tech:medieval-B1": true,
+    "tech:medieval-B2": true,
+    "tech:medieval-B3": true,
+    "tech:medieval-B4": true,
+    "tech:medieval-B5": true,
+    "tech:medieval-B6": true,
+    "tech:medieval-B7": true,
+    "tech:medieval-C1": true,
+    "tech:medieval-C2": true,
+    "tech:medieval-C3": true,
+    "tech:medieval-C4": true,
+    "tech:medieval-C5": true,
+    "tech:medieval-C6": true,
+    "tech:medieval-C7": true,
+    "tech:renaissance-A1": true,
+    "tech:renaissance-A2": true,
+    "tech:renaissance-A3": true,
+    "tech:renaissance-A4": true,
+    "tech:renaissance-A5": true,
+    "tech:renaissance-A6": true,
+    "tech:renaissance-B1": true,
+    "tech:renaissance-B2": true,
+    "tech:renaissance-B3": true,
+    "tech:renaissance-B4": true,
+    "tech:renaissance-B5": true,
+    "tech:renaissance-B6": true,
+    "tech:renaissance-C1": true,
+    "tech:renaissance-C2": true,
+    "tech:renaissance-C3": true,
+    "tech:renaissance-C4": true,
+    "tech:renaissance-C5": true,
+    "tech:renaissance-C6": true,
+    "tech:renaissance-C7": true,
+    "tech:industrial-A1": true,
+    "tech:industrial-A2": true,
+    "tech:industrial-A3": true,
+    "tech:industrial-A6": true,
+    "tech:industrial-C1": true,
+    "tech:industrial-C2": true
+  },
+  "civics": {
+    "civic:ancient-A1": true,
+    "civic:ancient-A2": true,
+    "civic:ancient-A3": true,
+    "civic:ancient-A4": true,
+    "civic:ancient-A5": true,
+    "civic:ancient-B1": true,
+    "civic:ancient-B2": true,
+    "civic:ancient-B3": true,
+    "civic:classical-A1": true,
+    "civic:classical-A2": true,
+    "civic:classical-A3": true,
+    "civic:classical-A4": true,
+    "civic:classical-A5": true,
+    "civic:classical-A6": true,
+    "civic:classical-B1": true,
+    "civic:classical-B2": true,
+    "civic:classical-B3": true,
+    "civic:classical-B4": true,
+    "civic:classical-B5": true,
+    "civic:medieval-A1": true,
+    "civic:medieval-A2": true,
+    "civic:medieval-A3": true,
+    "civic:medieval-A4": true,
+    "civic:medieval-A5": true,
+    "civic:medieval-A6": true,
+    "civic:medieval-B1": true,
+    "civic:medieval-B2": true,
+    "civic:medieval-B3": true,
+    "civic:medieval-B4": true,
+    "civic:medieval-B5": true,
+    "civic:renaissance-A1": true,
+    "civic:renaissance-A2": true,
+    "civic:renaissance-A3": true,
+    "civic:renaissance-A4": true,
+    "civic:renaissance-A5": true,
+    "civic:renaissance-A6": true,
+    "civic:renaissance-B1": true,
+    "civic:renaissance-B2": true,
+    "civic:renaissance-B3": true,
+    "civic:renaissance-B4": true,
+    "civic:renaissance-B5": true,
+    "civic:industrial-A1": true,
+    "civic:industrial-A2": true
+  },
+  "resources": {
+    "wood": 10,
+    "stone": 5
+  },
+  "cities": [
+    {
+      "id": "c-brass",
+      "name": "Латунград",
+      "type": "capital",
+      "population": 12,
+      "defense": 5,
+      "resources": {
+        "coal": 3,
+        "iron": 2,
+        "essence": 1
+      },
+      "districtsData": [
+        {
+          "type": "center",
+          "buildings": [
+            "palace",
+            "townhall"
+          ]
+        },
+        {
+          "type": "industrial",
+          "buildings": [
+            "workshop",
+            "factory"
+          ]
+        },
+        {
+          "type": "trade",
+          "buildings": [
+            "market",
+            "bank"
+          ]
+        },
+        {
+          "type": "science",
+          "buildings": [
+            "library",
+            "university"
+          ]
+        }
+      ],
+      "desc": "Столица инженеров и паровых машин.",
+      "markerId": null
+    },
+    {
+      "id": "c-port",
+      "name": "Медная гавань",
+      "type": "port",
+      "population": 8,
+      "defense": 5,
+      "resources": {
+        "copper": 2,
+        "wood": 2,
+        "fish": 1
+      },
+      "districtsData": [
+        {
+          "type": "harbor",
+          "buildings": [
+            "lighthouse",
+            "shipyard"
+          ]
+        },
+        {
+          "type": "trade",
+          "buildings": [
+            "market"
+          ]
+        },
+        {
+          "type": "residential",
+          "buildings": [
+            "granary"
+          ]
+        }
+      ],
+      "desc": "Торговый порт с механическими верфями.",
+      "markerId": null
+    }
+  ],
+  "armies": [],
+  "maps": [],
+  "notes": "",
+  "log": [
+    {
+      "time": "Начало летописи",
+      "text": "Основана держава «Латунная Лига». Продолжение истории — за вами."
+    }
+  ],
+  "diceLog": [],
+  "treeTab": "tech",
+  "treeView": "cols",
+  "activeMapId": null,
+  "currentYear": 742,
+  "baseGoldIncome": 5,
+  "baseSciIncome": 5,
+  "baseCultIncome": 5,
+  "showCityResources": {},
+  "tagline": "ГОРОДА-ФАБРИКИ · ЭНЕРГИЯ ПАРА",
+  "startingEra": "industrial"
+}

@@ -1,0 +1,20 @@
+{
+  "role": "gm",
+  "files": [
+    "data/rules.json",
+    "index.html",
+    "launcher.py",
+    "scripts/appearance.js",
+    "scripts/boot.js",
+    "scripts/game.js",
+    "scripts/gm.js",
+    "scripts/lifecycle.js",
+    "start.bat",
+    "styles/atlas.svg",
+    "styles/common.css",
+    "styles/epochs.css",
+    "styles/gm.css",
+    "styles/icon.svg",
+    "styles/world-mask.png"
+  ]
+}

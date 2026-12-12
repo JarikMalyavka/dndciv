@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="ru" data-era="ancient">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="styles/icon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Все технологии и культурные институты DnD Civ: требования, эффекты, механика D&D и идеи для отыгрыша.">
+  <title>Справочник мастера · DnD Civ</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/epochs.css">
+  <link rel="stylesheet" href="styles/gm.css">
+  <script src="scripts/game.js" defer></script>
+  <script src="scripts/appearance.js" defer></script>
+  <script src="scripts/boot.js" defer></script>
+</head>
+<body data-page="gm">
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◈</span><span>DND CIV<small>Летопись цивилизаций</small></span></a>
+    <nav aria-label="Основная навигация"><a href="Хаб игрока.html">Штаб игрока ↗</a></nav>
+  </header>
+  <main id="main" class="page-shell" tabindex="-1">
+    <div class="page-heading"><div><span class="eyebrow">НАСТОЛЬНАЯ СТРАТЕГИЯ · D&D × CIVILIZATION</span><span class="era-ornament" aria-hidden="true"></span><h1>Знания, которые<br>меняют мир<span class="accent">.</span></h1><p>Справочник мастера: от первых ремёсел до космических технологий.</p></div><div class="heading-seal" aria-hidden="true">▤</div></div>
+    <div class="reference-toolbar">
+      <div class="tabs" aria-label="Тип развития"><button class="tab-btn active" id="tab-tech" aria-pressed="true">Наука</button><button class="tab-btn" id="tab-civic" aria-pressed="false">Культура</button></div>
+      <div class="search"><label class="sr-only" for="search-input">Поиск по справочнику</label><input type="search" id="search-input" placeholder="Найти знание, эффект, постройку…"><button id="btn-expand-all" title="Раскрыть все эпохи" aria-label="Раскрыть все эпохи">+</button><button id="btn-collapse-all" title="Свернуть все эпохи" aria-label="Свернуть все эпохи">−</button></div>
+    </div>
+    <p class="muted small-text">Механика D&D и отыгрыш — рекомендации мастеру. Автоматические доходы рассчитываются по постройкам и ресурсам в штабе.</p>
+    <p id="search-status" role="status" class="small-text muted"></p>
+    <div id="view-tech" class="view active"></div><div id="view-civic" class="view"></div>
+    <noscript><p class="load-error">Включите JavaScript для загрузки справочника.</p></noscript>
+  </main>
+  <footer class="site-footer"><span>DND CIV · Справочник мастера</span><a href="Хаб игрока.html">Вернуться к державе ↗</a></footer>
+</body>
+</html>

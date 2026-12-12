@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru" data-era="ancient">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/svg+xml" href="styles/icon.svg">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Штаб цивилизации: города, исследования, армии и ресурсы для настольной D&D-кампании.">
+  <title>Штаб державы · DnD Civ</title>
+  <link rel="stylesheet" href="styles/common.css">
+  <link rel="stylesheet" href="styles/epochs.css">
+  <link rel="stylesheet" href="styles/player.css">
+  <script src="scripts/game.js" defer></script>
+  <script src="scripts/appearance.js" defer></script>
+  <script src="scripts/profile.js" defer></script>
+  <script src="scripts/boot.js" defer></script>
+  <script src="scripts/lifecycle.js" defer></script>
+</head>
+<body data-page="player">
+  <a class="skip-link" href="#main">К содержимому</a>
+  <header class="sidebar">
+    <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true">◈</span><span>DND CIV<small>Летопись цивилизаций</small></span></a>
+    <div class="nav-caption">ВАША ДЕРЖАВА</div>
+    <nav class="tabs" aria-label="Разделы штаба">
+      <button class="tab-btn active" data-view="profile" aria-current="page"><span>◈</span> Обзор державы</button>
+      <button class="tab-btn" data-view="tree"><span>⌘</span> Древо развития</button>
+      <button class="tab-btn" data-view="cities"><span>♜</span> Города</button>
+      <button class="tab-btn" data-view="armies"><span>⚔</span> Армии</button>
+      <button class="tab-btn" data-view="maps"><span>⌖</span> Карты мира</button>
+      <div class="nav-caption">ЗА ИГРОВЫМ СТОЛОМ</div>
+      <button class="tab-btn" data-view="refs"><span>▤</span> Справочники</button>
+      <button class="tab-btn" data-view="dice"><span>⚄</span> Кубики</button>
+      <button class="tab-btn" data-view="log"><span>☷</span> Журнал событий</button>
+      <button class="tab-btn" data-view="notes"><span>✎</span> Заметки</button>
+    </nav>
+    <div class="sidebar-bottom">
+      
+      <div class="btns" aria-label="Сохранение игры">
+        <button id="btn-export" title="Скачать сохранение JSON">↓ Экспорт</button>
+        <button id="btn-import" title="Загрузить сохранение JSON">↑ Импорт</button>
+        <button id="btn-reset" class="danger" title="Сбросить прогресс" aria-label="Сбросить прогресс">↺</button>
+      </div>
+      <small class="local-note">Локальная игра · без регистрации</small>
+    </div>
+  </header>
+  <div class="workspace">
+    <div class="workspace-bar">
+      <div><span class="eyebrow">ШТАБ ИГРОКА</span><span class="bar-divider">/</span><span id="view-label">Обзор державы</span></div>
+      <label class="theme-control">Оформление <select id="theme-select" aria-label="Оформление эпохи"></select></label>
+    </div>
+    <main id="main" tabindex="-1">
+      <div id="storage-warning" class="load-error" role="alert" hidden></div>
+      <div id="view-profile" class="view active"></div>
+      <div id="view-tree" class="view"></div>
+      <div id="view-cities" class="view"></div>
+      <div id="view-armies" class="view"></div>
+      <div id="view-refs" class="view"></div>
+      <div id="view-maps" class="view"></div>
+      <div id="view-dice" class="view"></div>
+      <div id="view-log" class="view"></div>
+      <div id="view-notes" class="view"></div>
+      <noscript><p class="load-error">Для штаба нужен JavaScript. Включите его в настройках браузера.</p></noscript>
+    </main>
+    <footer class="workspace-footer"><span>DND CIV</span> Ваша история начинается с одного поселения.</footer>
+  </div>
+  <div class="modal-bg" id="modal-confirm">
+    <div class="modal compact" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+      <h3 id="confirm-title">Подтверждение</h3>
+      <p id="confirm-text">Вы уверены?</p>
+      <div class="actions"><button id="confirm-no">Отмена</button><button id="confirm-yes" class="danger">Подтвердить</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="modal-info">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="info-title">
+      <h3 id="info-title">Сведения</h3><div class="body" id="info-body"></div>
+      <div class="actions"><button id="info-close" class="primary">Понятно</button></div>
+    </div>
+  </div>
+  <div class="modal-bg" id="modal-city">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="city-modal-title">
+      <h3 id="city-modal-title">Город</h3><div id="city-modal-body"></div>
+      <div class="actions"><button id="city-modal-cancel">Отмена</button><button id="city-modal-save" class="primary">Сохранить</button></div>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,95 @@
+"""UI smoke: start a local HTTP server, then python3 -I tests/browser.py [URL]. Uses installed Selenium/Chromium."""
+import sys
+from selenium import webdriver
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.chrome.service import Service
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.ui import WebDriverWait, Select
+from selenium.webdriver.common.action_chains import ActionChains
+
+url = sys.argv[1] if len(sys.argv)>1 else 'http://127.0.0.1:8123/'
+o=Options()
+o.binary_location='/usr/bin/chromium'
+o.add_argument('--headless=new')
+o.add_argument('--window-size=1440,1100')
+o.set_capability('goog:loggingPrefs',{'browser':'ALL'})
+d=webdriver.Chrome(service=Service('/usr/bin/chromedriver'),options=o)
+w=WebDriverWait(d,15)
+count=0
+def js(s,*a): return d.execute_script(s,*a)
+def check(ok,label):
+ global count
+ assert ok,label
+ count+=1
+ print('PASS:',label)
+def click(s):
+ e=d.find_element(By.CSS_SELECTOR,s)
+ js('arguments[0].scrollIntoView({block:"center"})',e)
+ e.click()
+def change(s,v): js('const e=document.querySelector(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event("change",{bubbles:true}))',s,str(v))
+def load(p,s):
+ d.get(url+p)
+ w.until(lambda _:d.find_elements(By.CSS_SELECTOR,s))
+def nav(v): click('[data-view="'+v+'"]')
+def fits(): return js('return document.documentElement.scrollWidth<=innerWidth')
+eras=['ancient','classical','medieval','renaissance','industrial','modern','atomic','information']
+try:
+ load('','#epoch-picker button')
+ check(not d.find_elements(By.ID,'country-grid'),'starter section removed')
+ for era in eras:
+  click('[data-epoch="'+era+'"]')
+  for mode in ['light','dark']:
+   Select(d.find_element(By.ID,'color-mode')).select_by_value(mode)
+   check(js('return document.documentElement.dataset.era')==era and js('return getComputedStyle(document.documentElement).colorScheme')==mode,'landing '+era+' '+mode)
+ d.save_screenshot('/tmp/dndciv-home.png')
+ load('Хаб игрока.html','#profile-name')
+ check(js('return state.maps.length')==2,'original PNG maps available')
+ change('[data-number="gold"][data-group="balance"]',140)
+ click('[data-adjust="gold"][data-group="balance"][data-delta="1"]')
+ check(js('return state.gold')==141,'balance increment')
+ click('[data-adjust="gold"][data-group="balance"][data-delta="-1"]')
+ change('[data-number="baseProdIncome"]',3)
+ change('[data-number="iron"][data-group="stock"]',9)
+ change('[data-number="iron"][data-group="income"]',4)
+ click('#btn-next-year')
+ check(js('return state.gold===145 && state.prod===3 && state.resources.iron===13'),'annual manual incomes')
+ change('#current-era','industrial')
+ check(js('return currentEraId()==="industrial" && Object.keys(state.techs).length===0'),'current era editable without resetting research')
+ d.refresh();w.until(lambda _:d.find_elements(By.ID,'profile-name'))
+ check(js('return state.era==="industrial" && state.resourceIncome.iron===4'),'new fields persist')
+ for width in [390,760,1440]:
+  d.set_window_size(width,1000)
+  check(fits(),'profile width '+str(width))
+  d.save_screenshot('/tmp/dndciv-profile-'+str(width)+'.png')
+ nav('cities');click('#btn-add-city');click('#btn-add-district');click('#btn-add-district')
+ check(js('return getCityYields(editingCityDraft).pop')==1000000,'two districts equal million people')
+ click('#city-modal-save');click('[onclick^="openCityEditor"]');click('[data-remove-district="0"]');click('#city-modal-cancel')
+ check(js('return state.cities[0].districtsData.length')==2,'cancel district edit preserves city')
+ nav('maps');w.until(lambda _:js('return document.querySelector("#map-img").naturalWidth>0'))
+ check(not js('return document.querySelector("#map-img").draggable'),'image native dragging disabled')
+ canvas=d.find_element(By.ID,'map-canvas')
+ x=js('return mapState.tx')
+ ActionChains(d).move_to_element_with_offset(canvas,-100,-60).click_and_hold().move_by_offset(100,60).release().perform()
+ check(js('return mapState.tx')==x+100 and not js('return mapState.dragging'),'mouse pans map and releases pointer')
+ nav('tree');click('#tv-graph')
+ check(len(d.find_elements(By.CSS_SELECTOR,'.gnode'))==150,'all science graph nodes')
+ surfaces=set()
+ for era in eras:
+  Select(d.find_element(By.ID,'theme-select')).select_by_value(era)
+  for mode in ['light','dark']:
+   Select(d.find_element(By.ID,'color-mode')).select_by_value(mode)
+   surfaces.add(js('return getComputedStyle(document.querySelector(".graph-wrap")).backgroundColor'))
+   check(js('return document.documentElement.dataset.era')==era and js('return document.documentElement.dataset.mode')==mode,'graph '+era+' '+mode)
+ check(len(surfaces)>=12,'graph surfaces vary by era and mode')
+ d.save_screenshot('/tmp/dndciv-graph.png')
+ click('#tt-civic');check(len(d.find_elements(By.CSS_SELECTOR,'.gnode'))==85,'all culture graph nodes')
+ load('Справочник ГМа.html','.era')
+ check(len(d.find_elements(By.CSS_SELECTOR,'#view-tech .card'))==150,'GM science full content')
+ click('#tab-civic');check(len(d.find_elements(By.CSS_SELECTOR,'#view-civic .card'))==85,'GM culture full content')
+ for width in [390,760,1440]:
+  d.set_window_size(width,1000);check(fits(),'GM width '+str(width))
+ d.save_screenshot('/tmp/dndciv-gm.png')
+ errors=[e for e in d.get_log('browser') if e['level']=='SEVERE']
+ check(not errors,'browser console: '+str(errors))
+ print('TOTAL CHECKS:',count)
+finally: d.quit()

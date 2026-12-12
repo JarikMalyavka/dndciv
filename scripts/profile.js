@@ -1,0 +1,66 @@
+"use strict";
+
+function syncTheme() {
+  applyAppearance(state.theme === "auto" ? currentEraId() : state.theme);
+  document.querySelector("#theme-select").value = state.theme;
+}
+
+function renderProfile() {
+  syncTheme();
+  const era = RULES.eras.find(e => e.id === currentEraId());
+  const yields = getTotalEmpireYields();
+  const income = getEmpireResources();
+  const techCount = Object.values(state.techs).filter(Boolean).length;
+  const civicCount = Object.values(state.civics).filter(Boolean).length;
+  const totalTechs = Object.keys(ALL_TECH).length;
+  const totalCivics = Object.keys(ALL_CIVIC).length;
+  const stepper = (key, value, group, label) => `<div class="number-stepper"><button type="button" data-adjust="${key}" data-group="${group}" data-delta="-1" aria-label="${label}: уменьшить" ${value === 0 ? 'disabled' : ''}>−</button><input type="number" min="0" step="1" value="${value}" data-number="${key}" data-group="${group}" aria-label="${label}"><button type="button" data-adjust="${key}" data-group="${group}" data-delta="1" aria-label="${label}: увеличить">+</button></div>`;
+  const metric = (key, base, title, icon) => `<div class="res-card"><div class="lbl">${title}<span class="icon" aria-hidden="true">${icon}</span></div>${stepper(key, state[key], 'balance', title + ': накоплено')}<div class="income"><span>Базовый доход / год</span>${stepper(base, state[base], 'base', title + ': базовый доход')}<strong>Итого: +${yields[key]} / год</strong></div></div>`;
+  $("#view-profile").innerHTML = `
+    <section class="empire-hero" aria-label="Ваша цивилизация">
+      <div><span class="eyebrow">ЛЕТОПИСЬ ВАШЕЙ ЦИВИЛИЗАЦИИ</span>
+        <label for="profile-name" class="sr-only">Название державы</label><textarea class="empire-name" id="profile-name" rows="2" maxlength="120">${escapeHTML(state.name)}</textarea>
+        <p class="empire-description">${escapeHTML(state.description || "От первого костра до далёких звёзд. Каждое решение оставляет след в истории.")}</p>
+      </div><div class="empire-seal" aria-hidden="true">${escapeHTML(state.emblem)}</div>
+    </section>
+    <section class="age-control card" aria-labelledby="age-title"><div><span class="eyebrow" id="age-title">ТЕКУЩАЯ ЭПОХА</span><h2>${era.icon} ${era.name}</h2><p class="muted small-text">${era.motif}</p></div><label for="current-era">Изменить эпоху<select id="current-era"><option value="auto">Авто · по исследованиям</option>${RULES.eras.map(e => `<option value="${e.id}" ${state.era === e.id ? 'selected' : ''}>${e.icon} ${e.name}</option>`).join('')}</select></label><p class="muted small-text">Ручной выбор не сбрасывает знания и не отменяет требования исследований.</p></section>
+    <div class="time-control"><div><span class="eyebrow">ТЕКУЩИЙ ГОД</span><div class="year-number">${state.currentYear}</div></div><span class="year-note">Новая глава истории.<br>Доход начисляется при смене года.</span><button class="primary" id="btn-next-year">Завершить год <span aria-hidden="true">→</span></button></div>
+    <section aria-labelledby="treasury-title"><div class="section-heading"><h2 id="treasury-title">Казна и развитие</h2><span class="eyebrow">ЗАПАС / ДОХОД В ГОД</span></div>
+      <div class="res-grid">${metric("gold","baseGoldIncome","Золото","◉")}${metric("sci","baseSciIncome","Наука","⚛")}${metric("cult","baseCultIncome","Культура","✦")}${metric("prod","baseProdIncome","Производство","⚒")}</div>
+    </section>
+    <div class="profile-grid">
+      <section class="card"><h3>Пульс державы</h3>
+        <dl class="realm-facts"><div><dd>${state.cities.length}</dd><dt>Городов</dt></div><div><dd>${yields.pop.toLocaleString('ru-RU')}</dd><dt>Жителей · 500 000 / район</dt></div><div><dd>${state.armies.length}</dd><dt>Армий</dt></div></dl>
+        <div class="progress-row"><label for="science-progress">Научные открытия</label><span>${techCount} / ${totalTechs}</span></div><progress id="science-progress" value="${techCount}" max="${totalTechs}">${techCount} из ${totalTechs}</progress>
+        <div class="progress-row"><label for="culture-progress">Культурные институты</label><span>${civicCount} / ${totalCivics}</span></div><progress id="culture-progress" value="${civicCount}" max="${totalCivics}">${civicCount} из ${totalCivics}</progress>
+        <div class="quick-actions"><button class="small" data-go="tree">Исследовать знания ↗</button><button class="small" data-go="cities">Управлять городами ↗</button></div>
+      </section>
+      <section class="card"><h3>Совет правителю</h3><p class="muted small-text">${state.cities.length ? "Развивайте районы и объединяйте постройки: сочетания зданий приносят дополнительные бонусы." : "Добавьте первый город и его районы: каждый район даёт 500 000 жителей."}</p><p class="small-text">${escapeHTML(era.motif)}</p><button class="small" data-go="${state.cities.length ? 'refs' : 'cities'}">${state.cities.length ? 'Открыть справочники' : 'Основать поселение'} →</button></section>
+    </div>
+    <section class="card warehouse" aria-labelledby="warehouse-title"><div class="section-heading"><h2 id="warehouse-title">Государственный склад</h2><span class="muted small-text">${Object.keys(RESOURCE_TYPES).length} видов ресурсов</span></div>
+      <p class="muted small-text">Меняйте запас и ручной прирост любого ресурса. Итоговый доход = ручной прирост + месторождения городов. Запасы начисляются при завершении года.</p>
+      <div class="table-wrap"><table><caption class="sr-only">Запасы ресурсов и прирост в год</caption><thead><tr><th scope="col">Ресурс</th><th scope="col">Категория</th><th scope="col">На складе</th><th scope="col">Ручной прирост / год</th><th scope="col" class="numeric">Итого / год</th></tr></thead><tbody>${Object.entries(RESOURCE_TYPES).map(([key,r]) => `<tr><th scope="row" class="resource-name">${r.icon} ${r.name}</th><td class="muted">${r.cat}</td><td>${stepper(key, state.resources[key] || 0, 'stock', r.name + ': на складе')}</td><td>${stepper(key, state.resourceIncome[key] || 0, 'income', r.name + ': ручной прирост')}</td><td class="numeric">+${income[key] || 0}</td></tr>`).join('')}</tbody></table></div>
+    </section>`;
+
+  $("#profile-name").onchange = event => { state.name = event.target.value.trim() || "Новая цивилизация"; if (save()) toast("Название сохранено"); };
+  $("#current-era").onchange = event => { state.era = event.target.value; save(); renderProfile(); };
+  function updateNumber(key, value, group) {
+    try { setEconomyValue(key, value, group); if (save()) toast("Сохранено"); }
+    catch (error) { toast(error.message, true); }
+    renderProfile();
+  }
+  $$("#view-profile [data-number]").forEach(input => input.onchange = () => updateNumber(input.dataset.number, input.value.trim() ? Number(input.value) : NaN, input.dataset.group));
+  $$("#view-profile [data-adjust]").forEach(button => button.onclick = () => {
+    const input = button.parentElement.querySelector('input');
+    updateNumber(button.dataset.adjust, Math.max(0, Number(input.value) + Number(button.dataset.delta)), button.dataset.group);
+  });
+  $$("[data-go]").forEach(button => button.onclick = () => selectView(button.dataset.go));
+  $("#btn-next-year").onclick = () => {
+    try {
+      const yields = advanceYear();
+      const saved = save();
+      renderProfile();
+      if (saved) toast(`Год ${state.currentYear}: +${yields.gold} золота, +${yields.sci} науки, +${yields.cult} культуры. Добыча на складе.`);
+    } catch (error) { toast(error.message, true); }
+  };
+}
