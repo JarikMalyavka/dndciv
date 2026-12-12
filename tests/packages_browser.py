@@ -25,6 +25,14 @@ driver = webdriver.Chrome(service=Service("/usr/bin/chromedriver"), options=opti
 wait = WebDriverWait(driver, 15)
 
 
+def page_ready(role, selector):
+    if role == "player":
+        wait.until(lambda _: driver.execute_script('return typeof countryLibrary !== "undefined"'))
+        buttons = driver.find_elements(By.CSS_SELECTOR, "[data-open-country]")
+        (buttons[0] if buttons else driver.find_element(By.ID, "menu-new")).click()
+    wait.until(lambda _: driver.find_elements(By.CSS_SELECTOR, selector))
+
+
 def ready(process, url):
     deadline = time.monotonic() + 15
     while time.monotonic() < deadline:
@@ -51,7 +59,7 @@ try:
             try:
                 ready(process, url)
                 driver.get(url)
-                wait.until(lambda _: driver.find_elements(By.CSS_SELECTOR, selector))
+                page_ready(role, selector)
                 assert not driver.execute_script(r'return [...document.querySelectorAll("a[href]")].some(a => /countries\/|Хаб игрока|Справочник ГМа/.test(a.getAttribute("href")))')
                 if role == "player":
                     driver.find_element(By.CSS_SELECTOR, '[data-adjust="gold"][data-group="balance"][data-delta="1"]').click()
@@ -66,14 +74,14 @@ try:
                 first = driver.current_window_handle
                 driver.switch_to.new_window("tab")
                 driver.get(url)
-                wait.until(lambda _: driver.find_elements(By.CSS_SELECTOR, selector))
+                page_ready(role, selector)
                 driver.switch_to.window(first)
                 driver.close()
                 driver.switch_to.window(driver.window_handles[0])
                 time.sleep(6)  # longer than final-tab grace; remaining tab must keep server alive
                 assert process.poll() is None, "closing one of two tabs stopped the server"
                 driver.refresh()
-                wait.until(lambda _: driver.find_elements(By.CSS_SELECTOR, selector))
+                page_ready(role, selector)
                 if role == "player":
                     assert driver.execute_script("return state.gold") == 101
                 errors = [entry for entry in driver.get_log("browser") if entry["level"] == "SEVERE"]

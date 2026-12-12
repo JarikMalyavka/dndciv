@@ -11,13 +11,30 @@
   <link rel="stylesheet" href="styles/player.css">
   <script src="scripts/icons.js" defer></script>
   <script src="scripts/game.js" defer></script>
+  <script src="scripts/saves.js" defer></script>
   <script src="scripts/appearance.js" defer></script>
   <script src="scripts/profile.js" defer></script>
   <script src="scripts/boot.js" defer></script>
 </head>
 <body data-page="player">
-  <a class="skip-link" href="#main">К содержимому</a>
-  <header class="sidebar">
+  <a class="skip-link" href="#country-menu">К содержимому</a>
+  <div id="storage-warning" class="load-error" role="alert" hidden></div>
+  <section id="country-menu" class="country-menu" role="main" aria-labelledby="country-menu-title" tabindex="-1">
+    <span class="eyebrow">ШТАБ ИГРОКА · DND CIV</span>
+    <h1 id="country-menu-title">Мои державы</h1>
+    <p class="muted">Выберите державу, чтобы продолжить игру. Импорт добавляет отдельную державу и не заменяет остальные.</p>
+    <div class="row">
+      <button class="primary" id="menu-import"><span aria-hidden="true" data-icon="import"></span> Импорт державы</button>
+      <button id="menu-new"><span aria-hidden="true" data-icon="add"></span> Новая держава</button>
+      <button id="menu-export" hidden>Экспорт исходного сохранения</button>
+    </div>
+    <input id="country-file" type="file" accept=".json,application/json" hidden>
+    <p id="country-menu-status" class="load-error" role="alert" hidden></p>
+    <div id="saved-countries" class="saved-countries" aria-live="polite"></div>
+    <p class="muted small-text">Сохранения хранятся в этом браузере и по этому адресу. Регулярно экспортируйте державы в JSON.</p>
+    <noscript><p class="load-error">Для штаба нужен JavaScript. Включите его в настройках браузера.</p></noscript>
+  </section>
+  <header class="sidebar" hidden>
     <a class="brand" href="index.html"><span class="brand-mark" aria-hidden="true" data-icon="brand"></span><span>DND CIV<small>Летопись цивилизаций</small></span></a>
     <div class="nav-caption">ВАША ДЕРЖАВА</div>
     <nav class="tabs" aria-label="Разделы штаба">
@@ -33,6 +50,7 @@
       <button class="tab-btn" data-view="notes"><span aria-hidden="true" data-icon="note"></span> Заметки</button>
     </nav>
     <div class="sidebar-bottom">
+      <button id="btn-countries"><span aria-hidden="true" data-icon="flag"></span> Мои державы</button>
       <a class="subtle-link" href="Справочник ГМа.html"><span aria-hidden="true" data-icon="external"></span> Справочник мастера</a>
       <div class="btns" aria-label="Сохранение игры">
         <button id="btn-export" title="Скачать сохранение JSON"><span aria-hidden="true" data-icon="export"></span> Экспорт</button>
@@ -42,13 +60,12 @@
       <small class="local-note">Локальная игра · без регистрации</small>
     </div>
   </header>
-  <div class="workspace">
+  <div class="workspace" hidden>
     <div class="workspace-bar">
       <div><span class="eyebrow">ШТАБ ИГРОКА</span><span class="bar-divider">/</span><span id="view-label">Обзор державы</span></div>
       <label class="theme-control">Оформление <select id="theme-select" aria-label="Оформление эпохи"></select></label>
     </div>
     <main id="main" tabindex="-1">
-      <div id="storage-warning" class="load-error" role="alert" hidden></div>
       <div id="view-profile" class="view active"></div>
       <div id="view-tree" class="view"></div>
       <div id="view-cities" class="view"></div>

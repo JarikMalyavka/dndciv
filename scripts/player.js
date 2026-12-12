@@ -1,19 +1,19 @@
-const LS_KEY = "dnd_player_hub_final_economy_v8";
-
 let state = defaultState();
+let countryLibrary = {version:1, countries:[]};
+let activeCountryId = null;
 let originalSave = null;
 let storageReadError = "";
 try {
-  originalSave = localStorage.getItem(LS_KEY);
-  if (originalSave) state = validateState(JSON.parse(originalSave));
+  originalSave = localStorage.getItem(COUNTRY_LIBRARY_KEY) ?? localStorage.getItem(LS_KEY);
+  countryLibrary = readCountryLibrary(localStorage);
 } catch (error) { storageReadError = error.message; }
 
-function save(next = state, allowReplace = false) {
+function save(next = state, allowReplace = false, countryId = activeCountryId) {
   const warning = document.querySelector("#storage-warning");
   try {
-    if (storageReadError && !allowReplace) throw new Error("Сначала экспортируйте исходный файл, затем явно импортируйте сохранение или сбросьте игру.");
-    validateState(next);
-    localStorage.setItem(LS_KEY, JSON.stringify(next));
+    if (storageReadError && !allowReplace) throw new Error("Сначала экспортируйте исходный файл, затем явно импортируйте сохранение.");
+    if (!countryId) throw new Error("Сначала выберите державу");
+    countryLibrary = writeCountrySave(localStorage, countryId, next, !!storageReadError && allowReplace);
     if (allowReplace) storageReadError = "";
     warning.hidden = true;
     return true;
@@ -1325,7 +1325,7 @@ function renderLog() {
   $("#log-add").onclick = () => {
     const val = $("#log-input").value.trim();
     if (!val) return;
-    state.log.unshift({ time: new Date().toLocaleTimeString("ru-RU", {hour:"2-digit",minute:"2-digit"}), text: val });
+    state.log.unshift({ time: new Date().toLocaleString("ru-RU", {year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}), text: val });
     save(); renderLog();
   };
 }
@@ -1393,31 +1393,94 @@ function downloadSave() {
   toast("JSON-файл подготовлен к скачиванию");
 }
 $("#btn-export").onclick = downloadSave;
+function resetCountryView() {
+  mapState = {scale:1, tx:0, ty:0, dragging:false, mapId:null, markerMode:false, currentType:null};
+  editingCityId = null;
+  editingCityDraft = null;
+  $("#view-profile").replaceChildren();
+  selectView("profile");
+}
+
+function showCountryMenu(flush = true) {
+  if (flush && activeCountryId && !save()) return;
+  activeCountryId = null;
+  $("#country-menu").hidden = false;
+  $(".sidebar").hidden = true;
+  $(".workspace").hidden = true;
+  $(".skip-link").href = "#country-menu";
+  $("#menu-export").hidden = !storageReadError;
+  $("#saved-countries").innerHTML = countryLibrary.countries.map(({id, state:country}) => `<article class="card saved-country">
+    <h2>${iconFor(country.emblem, "flag")} ${escapeHTML(country.name)}</h2>
+    <p class="muted small-text">Год ${country.currentYear}</p>
+    <p>${escapeHTML(country.description)}</p>
+    <button class="primary" data-open-country="${id}">Войти в державу ${icon("arrow")}</button>
+  </article>`).join("") || '<p class="muted">Держав пока нет. Импортируйте JSON-файл или создайте новую державу.</p>';
+  $$("[data-open-country]").forEach(button => button.onclick = () => openCountry(button.dataset.openCountry));
+  $("#country-menu").focus();
+}
+
+function openCountry(id) {
+  try {
+    countryLibrary = readCountryLibrary(localStorage);
+    const entry = countryLibrary.countries.find(country => country.id === id);
+    if (!entry) throw new Error("Держава не найдена");
+    const candidate = validateState(JSON.parse(JSON.stringify(entry.state)));
+    if (!save(candidate, false, id)) return;
+    activeCountryId = id;
+    state = candidate;
+    originalSave = null;
+    $("#country-menu").hidden = true;
+    $(".sidebar").hidden = false;
+    $(".workspace").hidden = false;
+    $(".skip-link").href = "#main";
+    resetCountryView();
+    $("#main").focus();
+  } catch (error) { toast(error.message, true); }
+}
+
+function addCountry(candidate, enter = false) {
+  const add = () => {
+    if (activeCountryId && !storageReadError && !save()) return;
+    const id = globalThis.crypto?.randomUUID?.() || `country-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+    if (!save(candidate, true, id)) return;
+    originalSave = null;
+    $("#country-menu-status").hidden = true;
+    showCountryMenu(false);
+    if (enter) openCountry(id);
+    else toast("Держава добавлена. Выберите её в списке.");
+  };
+  if (storageReadError) showConfirm("Сначала экспортируйте исходное сохранение. Заменить нечитаемый список держав новым?", add);
+  else add();
+}
+
+$("#btn-countries").onclick = () => showCountryMenu();
+$("#menu-new").onclick = () => addCountry(defaultState(), true);
+$("#menu-export").onclick = downloadSave;
 function replaceProgress(candidate) {
   showConfirm("Заменить текущую державу на «" + candidate.name + "»? Перед заменой скачайте текущую игру через «Экспорт».", () => {
     if (!save(candidate, true)) return;
     state = candidate;
     originalSave = null;
-    mapState = {scale:1, tx:0, ty:0, dragging:false, mapId:null, markerMode:false, currentType:null};
-    editingCityId = null;
-    editingCityDraft = null;
-    selectView("profile");
+    resetCountryView();
     toast("Держава загружена");
   });
 }
-$("#btn-import").onclick = () => {
-  const input = document.createElement("input");
-  input.type = "file";
-  input.accept = ".json,application/json";
-  input.onchange = async () => {
-    const file = input.files[0];
-    if (!file) return;
-    try {
-      if (file.size > 20 * 1024 * 1024) throw new Error("Файл больше 20 МБ. Уменьшите изображения карт.");
-      replaceProgress(validateState(JSON.parse(await file.text())));
-    } catch (error) { toast(error.message, true); }
-  };
-  input.click();
+const countryFile = $("#country-file");
+$("#btn-import").onclick = $("#menu-import").onclick = () => {
+  countryFile.value = "";
+  countryFile.click();
+};
+countryFile.onchange = async () => {
+  const file = countryFile.files[0];
+  if (!file) return;
+  try {
+    if (file.size > 20 * 1024 * 1024) throw new Error("Файл больше 20 МБ. Уменьшите изображения карт.");
+    addCountry(validateState(JSON.parse(await file.text())));
+  } catch (error) {
+    $("#country-menu-status").textContent = error.message;
+    $("#country-menu-status").hidden = false;
+    toast(error.message, true);
+  }
 };
 $("#btn-reset").onclick = () => replaceProgress(defaultState());
 
@@ -1425,16 +1488,16 @@ $("#theme-select").innerHTML = '<option value="auto">Авто · эпоха де
 $("#theme-select").onchange = event => { state.theme = event.target.value; save(); syncTheme(); };
 if (storageReadError) {
   $("#storage-warning").hidden = false;
-  $("#storage-warning").textContent = "Прежнее сохранение не прочитано: " + storageReadError + ". Оно оставлено без изменений. «Экспорт» скачает исходный файл. Импорт или сброс требуют подтверждения.";
+  $("#storage-warning").textContent = "Прежние сохранения не прочитаны: " + storageReadError + ". Они оставлены без изменений. «Экспорт исходного сохранения» скачает исходный файл. Замена нечитаемого списка требует подтверждения.";
 }
-renderAll();
+showCountryMenu(false);
 
 async function loadCountry() {
   const filename = new URLSearchParams(location.search).get("country");
   if (!filename) return;
   try {
     if (!/^[a-z0-9-]+\.json$/.test(filename)) throw new Error("Некорректное имя файла страны");
-    replaceProgress(validateState(await readJSON("countries/" + filename)));
+    addCountry(validateState(await readJSON("countries/" + filename)));
   } catch (error) { toast(error.message, true); }
   history.replaceState(null, "", location.pathname);
 }

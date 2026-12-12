@@ -32,7 +32,7 @@ function showBootError(error) {
   box.className = "load-error";
   box.setAttribute("role", "alert");
   box.textContent = `${error.message}. Запустите проект через локальный HTTP-сервер: python3 -m http.server 8000. Откройте http://localhost:8000. Сохранения не изменены.`;
-  document.querySelector("main").prepend(box);
+  document.querySelector("#country-menu:not([hidden]), main").prepend(box);
 }
 
 // Native dialogs in the original app are kept, with shared keyboard/focus behavior.

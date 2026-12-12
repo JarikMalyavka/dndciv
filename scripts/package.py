@@ -11,7 +11,7 @@ SHARED = [
     "styles/atlas.svg", "styles/world-mask.png",
 ]
 ROLES = {
-    "player": ("Хаб игрока.html", ["scripts/player.js", "scripts/profile.js", "styles/player.css", "biomes.png", "country_map.png"]),
+    "player": ("Хаб игрока.html", ["scripts/player.js", "scripts/profile.js", "scripts/saves.js", "styles/player.css", "biomes.png", "country_map.png"]),
     "gm": ("Справочник ГМа.html", ["scripts/gm.js", "styles/gm.css"]),
 }
 

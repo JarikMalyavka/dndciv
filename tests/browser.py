@@ -28,8 +28,15 @@ def click(s):
  js('arguments[0].scrollIntoView({block:"center"})',e)
  e.click()
 def change(s,v,event='change'): js('const e=document.querySelector(arguments[0]);e.value=arguments[1];e.dispatchEvent(new Event(arguments[2],{bubbles:true}))',s,str(v),event)
+def enter_country():
+ w.until(lambda _:js('return typeof countryLibrary!=="undefined"'))
+ buttons=d.find_elements(By.CSS_SELECTOR,'[data-open-country]')
+ if buttons: click('[data-open-country]')
+ else: click('#menu-new')
+ w.until(lambda _:d.find_elements(By.ID,'profile-name'))
 def load(p,s):
  d.get(url+p)
+ if s=='#profile-name': enter_country()
  w.until(lambda _:d.find_elements(By.CSS_SELECTOR,s))
 def nav(v): click('[data-view="'+v+'"]')
 def fits(): return js('return document.documentElement.scrollWidth<=innerWidth')
@@ -73,7 +80,7 @@ try:
  for invalid_year in [0,-1,1.5,'']:
   change('#current-year',invalid_year)
   check(js('return state.currentYear')==42,'invalid manual year rejected: '+str(invalid_year))
- d.refresh();w.until(lambda _:d.find_elements(By.ID,'current-year'))
+ d.refresh();enter_country()
  check(js('return state.currentYear')==42 and d.find_element(By.ID,'current-year').get_attribute('value')=='42','manual year survives reload')
  click('#btn-next-year')
  check(js('return state.currentYear')==43,'end year advances the manually corrected year')
@@ -84,7 +91,7 @@ try:
  change('[data-number="iron"][data-group="stock"]',13)
  change('#current-era','industrial')
  check(js('return currentEraId()==="industrial" && Object.keys(state.techs).length===0'),'current era editable without resetting research')
- d.refresh();w.until(lambda _:d.find_elements(By.ID,'profile-name'))
+ d.refresh();enter_country()
  check(js('return state.era==="industrial" && state.resourceIncome.iron===4'),'new fields persist')
  no_emoji('profile')
  for width in [390,760,1440]:
@@ -122,7 +129,7 @@ try:
  check(js('return state.cities[0].population===499999 && document.querySelector("#modal-city").classList.contains("show")'),'invalid population cannot replace saved city')
  click('#city-modal-cancel');nav('profile')
  check(js('return getTotalEmpireYields().pop')==499999,'empire population uses editable city populations')
- d.refresh();w.until(lambda _:d.find_elements(By.ID,'profile-name'))
+ d.refresh();enter_country()
  check(js('return state.cities[0].population===499999 && state.cities[0].districtsData.length===2'),'population and districts survive reload')
  nav('maps');w.until(lambda _:js('return document.querySelector("#map-img").naturalWidth>0'))
  check(not js('return document.querySelector("#map-img").draggable'),'image native dragging disabled')
