@@ -142,6 +142,7 @@ function getCityCombos(city) {
   const built = new Set((city.districtsData || []).flatMap(d => d.buildings || []));
   return RULES.combos.filter(combo => combo.requires.every(b => built.has(b)));
 }
+function getDistrictLimit(city) { return Math.max(1, Math.floor(city.population / 500000)); }
 function getCityYields(city) {
   const result = {prod:0, gold:0, sci:0, cult:0, happy:0, pop:0};
   if (!city) return result;
@@ -149,7 +150,7 @@ function getCityYields(city) {
     for (const key of ["prod", "gold", "sci", "cult", "happy"]) result[key] += (source[key] || 0) * count;
   };
   const districts = city.districtsData || [];
-  result.pop = districts.reduce((sum, d) => sum + (DISTRICT_TYPES[d.type]?.pop || 0), 0);
+  result.pop = city.population;
   for (const district of districts) {
     const type = DISTRICT_TYPES[district.type];
     if (!type) continue;

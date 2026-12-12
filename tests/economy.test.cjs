@@ -13,15 +13,27 @@ function game() {
   return source => vm.runInContext(source,ctx);
 }
 
-test("every district, including walls and industry, houses exactly 500000 people", () => {
+test("population is editable and never created by districts", () => {
   const run = game();
   for (const type of Object.keys(rules.districts)) {
-    assert.equal(rules.districts[type].pop,500000);
-    assert.equal(run(`getCityYields({population:99,districtsData:[{type:'${type}',buildings:[]}]}).pop`),500000);
+    assert.equal(rules.districts[type].pop, undefined);
+    assert.equal(run(`getCityYields({population:750001,districtsData:[{type:'${type}',buildings:[]}]}).pop`),750001);
   }
-  assert.equal(run("getCityYields({population:999,districtsData:[]}).pop"),0);
-  assert.equal(run("getCityYields({population:1,districtsData:[{type:'science',buildings:[]},{type:'wall',buildings:[]}]}).pop"),1000000);
+  run("state.cities=[{id:'c1',name:'City',type:'city',population:1000000,defense:0,districtsData:[],resources:{}}]");
+  assert.equal(run("getTotalEmpireYields().pop"),1000000);
+  run("state.cities[0].districtsData.push({type:'science',buildings:[]}); state=validateState(JSON.parse(JSON.stringify(state)))");
+  assert.equal(run("getTotalEmpireYields().pop"),1000000);
+  run("state.cities[0].population=499999; state=validateState(state)");
+  assert.equal(run("getTotalEmpireYields().pop"),499999);
+  assert.equal(run("state.cities[0].districtsData.length"),1);
   assert.equal(rules.districts.science.buildings.find(b => b.id === "library").reqPop,1000000);
+});
+
+test("district limit is at least one and scales with population", () => {
+  const run = game();
+  for (const [population, expected] of [[0,1],[1,1],[499999,1],[500000,1],[999999,1],[1000000,2],[1499999,2],[1500000,3],[Number.MAX_SAFE_INTEGER,Math.floor(Number.MAX_SAFE_INTEGER/500000)]]) {
+    assert.equal(run(`getDistrictLimit({population:${population}})`),expected);
+  }
 });
 
 test("manual current era is independent of research and can revert to automatic", () => {

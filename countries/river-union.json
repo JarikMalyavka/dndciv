@@ -33,7 +33,7 @@
       "id": "c-river",
       "name": "Речная заря",
       "type": "capital",
-      "population": 3,
+      "population": 1500000,
       "defense": 5,
       "resources": {
         "wheat": 2,
@@ -62,7 +62,7 @@
       "id": "c-reed",
       "name": "Камышовый брод",
       "type": "town",
-      "population": 2,
+      "population": 1000000,
       "defense": 5,
       "resources": {
         "fish": 2,

@@ -6,6 +6,7 @@ function syncTheme() {
 }
 
 function renderProfile() {
+  const collapsed = new Set([...$$("#view-profile details[id]:not([open])")].map(widget => widget.id));
   syncTheme();
   const era = RULES.eras.find(e => e.id === currentEraId());
   const yields = getTotalEmpireYields();
@@ -14,8 +15,11 @@ function renderProfile() {
   const civicCount = Object.values(state.civics).filter(Boolean).length;
   const totalTechs = Object.keys(ALL_TECH).length;
   const totalCivics = Object.keys(ALL_CIVIC).length;
+  const metrics = [["gold","baseGoldIncome","Золото","◉"], ["sci","baseSciIncome","Наука","⚛"], ["cult","baseCultIncome","Культура","✦"], ["prod","baseProdIncome","Производство","⚒"]];
+  const stored = Object.entries(RESOURCE_TYPES).filter(([key]) => state.resources[key] > 0);
+  const stock = (key, title, icon, value) => `<div><dt><span aria-hidden="true">${icon}</span> ${title}</dt><dd data-stock-stat="${key}">${value.toLocaleString('ru-RU')}</dd></div>`;
   const stepper = (key, value, group, label) => `<div class="number-stepper"><button type="button" data-adjust="${key}" data-group="${group}" data-delta="-1" aria-label="${label}: уменьшить" ${value === 0 ? 'disabled' : ''}>−</button><input type="number" min="0" step="1" value="${value}" data-number="${key}" data-group="${group}" aria-label="${label}"><button type="button" data-adjust="${key}" data-group="${group}" data-delta="1" aria-label="${label}: увеличить">+</button></div>`;
-  const metric = (key, base, title, icon) => `<div class="res-card"><div class="lbl">${title}<span class="icon" aria-hidden="true">${icon}</span></div>${stepper(key, state[key], 'balance', title + ': накоплено')}<div class="income"><span>Базовый доход / год</span>${stepper(base, state[base], 'base', title + ': базовый доход')}<strong>Итого: +${yields[key]} / год</strong></div></div>`;
+  const metric = (key, base, title, icon) => `<details class="res-card profile-widget" id="${key}-widget" open><summary class="lbl"><span>${title}</span><span class="icon" aria-hidden="true">${icon}</span></summary>${stepper(key, state[key], 'balance', title + ': накоплено')}<div class="income"><span>Базовый доход / год</span>${stepper(base, state[base], 'base', title + ': базовый доход')}<strong>Итого: +${yields[key]} / год</strong></div></details>`;
   $("#view-profile").innerHTML = `
     <section class="empire-hero" aria-label="Ваша цивилизация">
       <div><span class="eyebrow">ЛЕТОПИСЬ ВАШЕЙ ЦИВИЛИЗАЦИИ</span>
@@ -23,24 +27,30 @@ function renderProfile() {
         <p class="empire-description">${escapeHTML(state.description || "От первого костра до далёких звёзд. Каждое решение оставляет след в истории.")}</p>
       </div><div class="empire-seal" aria-hidden="true">${escapeHTML(state.emblem)}</div>
     </section>
-    <section class="age-control card" aria-labelledby="age-title"><div><span class="eyebrow" id="age-title">ТЕКУЩАЯ ЭПОХА</span><h2>${era.icon} ${era.name}</h2><p class="muted small-text">${era.motif}</p></div><label for="current-era">Изменить эпоху<select id="current-era"><option value="auto">Авто · по исследованиям</option>${RULES.eras.map(e => `<option value="${e.id}" ${state.era === e.id ? 'selected' : ''}>${e.icon} ${e.name}</option>`).join('')}</select></label><p class="muted small-text">Ручной выбор не сбрасывает знания и не отменяет требования исследований.</p></section>
-    <div class="time-control"><div><span class="eyebrow">ТЕКУЩИЙ ГОД</span><div class="year-number">${state.currentYear}</div></div><span class="year-note">Новая глава истории.<br>Доход начисляется при смене года.</span><button class="primary" id="btn-next-year">Завершить год <span aria-hidden="true">→</span></button></div>
-    <section aria-labelledby="treasury-title"><div class="section-heading"><h2 id="treasury-title">Казна и развитие</h2><span class="eyebrow">ЗАПАС / ДОХОД В ГОД</span></div>
-      <div class="res-grid">${metric("gold","baseGoldIncome","Золото","◉")}${metric("sci","baseSciIncome","Наука","⚛")}${metric("cult","baseCultIncome","Культура","✦")}${metric("prod","baseProdIncome","Производство","⚒")}</div>
-    </section>
+    <details class="card stock-summary profile-widget" id="stock-summary" open>
+      <summary><h2>Текущие запасы</h2></summary>
+      <p class="muted small-text">Только текущие значения. Запасы и доход редактируются в блоках ниже; материальные ресурсы показаны при ненулевом запасе.</p>
+      <dl class="stock-grid">${metrics.map(([key, base, title, icon]) => stock(key, title, icon, state[key])).join('')}${stored.map(([key, r]) => stock(key, r.name, r.icon, state.resources[key])).join('')}</dl>
+    </details>
+    <details class="age-control card profile-widget" id="age-widget" open><summary><h2>Текущая эпоха</h2></summary><div class="age-content"><div><h3>${era.icon} ${era.name}</h3><p class="muted small-text">${era.motif}</p></div><label for="current-era">Изменить эпоху<select id="current-era"><option value="auto">Авто · по исследованиям</option>${RULES.eras.map(e => `<option value="${e.id}" ${state.era === e.id ? 'selected' : ''}>${e.icon} ${e.name}</option>`).join('')}</select></label><p class="muted small-text">Ручной выбор не сбрасывает знания и не отменяет требования исследований.</p></div></details>
+    <details class="card profile-widget" id="year-widget" open><summary><h2>Ход времени · год ${state.currentYear}</h2></summary><div class="time-control"><span class="year-note">Новая глава истории.<br>Доход начисляется при смене года.</span><button class="primary" id="btn-next-year">Завершить год <span aria-hidden="true">→</span></button></div></details>
+    <details class="profile-widget" id="treasury-widget" open><summary class="section-heading"><h2 id="treasury-title">Казна и развитие</h2><span class="eyebrow">ЗАПАС / ДОХОД В ГОД</span></summary>
+      <div class="res-grid">${metrics.map(values => metric(...values)).join('')}</div>
+    </details>
     <div class="profile-grid">
-      <section class="card"><h3>Пульс державы</h3>
-        <dl class="realm-facts"><div><dd>${state.cities.length}</dd><dt>Городов</dt></div><div><dd>${yields.pop.toLocaleString('ru-RU')}</dd><dt>Жителей · 500 000 / район</dt></div><div><dd>${state.armies.length}</dd><dt>Армий</dt></div></dl>
+      <details class="card profile-widget" id="realm-widget" open><summary><h3>Пульс державы</h3></summary>
+        <dl class="realm-facts"><div><dd>${state.cities.length}</dd><dt>Городов</dt></div><div><dd>${yields.pop.toLocaleString('ru-RU')}</dd><dt>Жителей</dt></div><div><dd>${state.armies.length}</dd><dt>Армий</dt></div></dl>
         <div class="progress-row"><label for="science-progress">Научные открытия</label><span>${techCount} / ${totalTechs}</span></div><progress id="science-progress" value="${techCount}" max="${totalTechs}">${techCount} из ${totalTechs}</progress>
         <div class="progress-row"><label for="culture-progress">Культурные институты</label><span>${civicCount} / ${totalCivics}</span></div><progress id="culture-progress" value="${civicCount}" max="${totalCivics}">${civicCount} из ${totalCivics}</progress>
         <div class="quick-actions"><button class="small" data-go="tree">Исследовать знания ↗</button><button class="small" data-go="cities">Управлять городами ↗</button></div>
-      </section>
-      <section class="card"><h3>Совет правителю</h3><p class="muted small-text">${state.cities.length ? "Развивайте районы и объединяйте постройки: сочетания зданий приносят дополнительные бонусы." : "Добавьте первый город и его районы: каждый район даёт 500 000 жителей."}</p><p class="small-text">${escapeHTML(era.motif)}</p><button class="small" data-go="${state.cities.length ? 'refs' : 'cities'}">${state.cities.length ? 'Открыть справочники' : 'Основать поселение'} →</button></section>
+      </details>
+      <details class="card profile-widget" id="advice-widget" open><summary><h3>Совет правителю</h3></summary><p class="muted small-text">${state.cities.length ? "Развивайте районы и объединяйте постройки: сочетания зданий приносят дополнительные бонусы." : "Добавьте первый город и задайте его население: для района всегда доступно минимум одно место; далее лимит растёт на каждые 500 000 жителей."}</p><p class="small-text">${escapeHTML(era.motif)}</p><button class="small" data-go="${state.cities.length ? 'refs' : 'cities'}">${state.cities.length ? 'Открыть справочники' : 'Основать поселение'} →</button></details>
     </div>
-    <section class="card warehouse" aria-labelledby="warehouse-title"><div class="section-heading"><h2 id="warehouse-title">Государственный склад</h2><span class="muted small-text">${Object.keys(RESOURCE_TYPES).length} видов ресурсов</span></div>
+    <details class="card warehouse profile-widget" id="warehouse-widget" open><summary class="section-heading"><h2 id="warehouse-title">Государственный склад</h2><span class="muted small-text">${Object.keys(RESOURCE_TYPES).length} видов ресурсов</span></summary>
       <p class="muted small-text">Меняйте запас и ручной прирост любого ресурса. Итоговый доход = ручной прирост + месторождения городов. Запасы начисляются при завершении года.</p>
       <div class="table-wrap"><table><caption class="sr-only">Запасы ресурсов и прирост в год</caption><thead><tr><th scope="col">Ресурс</th><th scope="col">Категория</th><th scope="col">На складе</th><th scope="col">Ручной прирост / год</th><th scope="col" class="numeric">Итого / год</th></tr></thead><tbody>${Object.entries(RESOURCE_TYPES).map(([key,r]) => `<tr><th scope="row" class="resource-name">${r.icon} ${r.name}</th><td class="muted">${r.cat}</td><td>${stepper(key, state.resources[key] || 0, 'stock', r.name + ': на складе')}</td><td>${stepper(key, state.resourceIncome[key] || 0, 'income', r.name + ': ручной прирост')}</td><td class="numeric">+${income[key] || 0}</td></tr>`).join('')}</tbody></table></div>
-    </section>`;
+    </details>`;
+  $$("#view-profile details[id]").forEach(widget => { if (collapsed.has(widget.id)) widget.open = false; });
 
   $("#profile-name").onchange = event => { state.name = event.target.value.trim() || "Новая цивилизация"; if (save()) toast("Название сохранено"); };
   $("#current-era").onchange = event => { state.era = event.target.value; save(); renderProfile(); };

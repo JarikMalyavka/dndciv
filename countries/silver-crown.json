@@ -92,7 +92,7 @@
       "id": "c-crown",
       "name": "Венценосный",
       "type": "capital",
-      "population": 9,
+      "population": 4500000,
       "defense": 5,
       "resources": {
         "silver": 2,
@@ -136,7 +136,7 @@
       "id": "c-grove",
       "name": "Лунная роща",
       "type": "city",
-      "population": 5,
+      "population": 2500000,
       "defense": 5,
       "resources": {
         "darkwood": 2,

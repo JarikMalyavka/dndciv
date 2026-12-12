@@ -4703,7 +4703,6 @@
     "center": {
       "icon": "🏛️",
       "name": "Центр",
-      "pop": 500000,
       "buildings": [
         {
           "id": "palace",
@@ -4774,7 +4773,6 @@
     "residential": {
       "icon": "🏘️",
       "name": "Жилой",
-      "pop": 500000,
       "buildings": [
         {
           "id": "granary",
@@ -4829,7 +4827,6 @@
     "industrial": {
       "icon": "🏭",
       "name": "Промышленный",
-      "pop": 500000,
       "buildings": [
         {
           "id": "workshop",
@@ -4884,7 +4881,6 @@
     "science": {
       "icon": "🔬",
       "name": "Научный",
-      "pop": 500000,
       "buildings": [
         {
           "id": "library",
@@ -4939,7 +4935,6 @@
     "culture": {
       "icon": "🎭",
       "name": "Культурный",
-      "pop": 500000,
       "buildings": [
         {
           "id": "amphitheater",
@@ -4978,7 +4973,6 @@
     "military": {
       "icon": "⚔️",
       "name": "Военный",
-      "pop": 500000,
       "buildings": [
         {
           "id": "barracks",
@@ -5033,7 +5027,6 @@
     "trade": {
       "icon": "💰",
       "name": "Торговый",
-      "pop": 500000,
       "buildings": [
         {
           "id": "market",
@@ -5088,7 +5081,6 @@
     "harbor": {
       "icon": "⚓",
       "name": "Порт",
-      "pop": 500000,
       "buildings": [
         {
           "id": "lighthouse",
@@ -5127,7 +5119,6 @@
     "park": {
       "icon": "🌳",
       "name": "Парк",
-      "pop": 500000,
       "buildings": [
         {
           "id": "garden",
@@ -5166,7 +5157,6 @@
     "religious": {
       "icon": "⛪",
       "name": "Религиозный",
-      "pop": 500000,
       "buildings": [
         {
           "id": "temple",
@@ -5205,7 +5195,6 @@
     "wall": {
       "icon": "🛡️",
       "name": "Стены",
-      "pop": 500000,
       "buildings": [
         {
           "id": "ancientWalls",

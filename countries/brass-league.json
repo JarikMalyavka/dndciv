@@ -152,7 +152,7 @@
       "id": "c-brass",
       "name": "Латунград",
       "type": "capital",
-      "population": 12,
+      "population": 6000000,
       "defense": 5,
       "resources": {
         "coal": 3,
@@ -196,7 +196,7 @@
       "id": "c-port",
       "name": "Медная гавань",
       "type": "port",
-      "population": 8,
+      "population": 4000000,
       "defense": 5,
       "resources": {
         "copper": 2,

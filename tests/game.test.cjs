@@ -114,6 +114,10 @@ test("all country JSON templates validate, round trip, and start in the declared
     run("state=validateState(input)");
     assert.deepEqual(JSON.parse(run("JSON.stringify(state)")), {era:"auto", baseProdIncome:0, resourceIncome:{}, ...context.input});
     assert.equal(run("currentEraId()"), context.input.startingEra || "ancient");
+    for (const city of context.input.cities) {
+      context.city = city;
+      assert.ok((city.districtsData || []).length <= run("getDistrictLimit(city)"), `${filename}: ${city.name} district limit`);
+    }
     run("advanceYear()");
   }
 });

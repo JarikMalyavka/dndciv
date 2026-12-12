@@ -431,7 +431,7 @@ function renderCities() {
             <div class="city-stat">
               <span class="icon">👥</span>
               <div class="val">${y.pop.toLocaleString('ru-RU')}</div>
-              <div class="label">Жители · ${districtsData.length} р-нов</div>
+              <div class="label">Жители · районы ${districtsData.length} / ${getDistrictLimit(city)}</div>
             </div>
             <div class="city-stat">
               <span class="icon">🏭</span>
@@ -568,7 +568,7 @@ function openCityEditor(cityId) {
       <textarea id="city-edit-desc" rows="3">${escapeHTML(city.desc || "")}</textarea>
     </div>
     <div class="row" style="gap:10px">
-      <div class="form-row" style="flex:1"><label for="city-edit-pop">👥 Население · 500 000 на район</label><output id="city-edit-pop">${getCityYields(city).pop.toLocaleString('ru-RU')}</output></div>
+      <div class="form-row" style="flex:1"><label for="city-edit-pop">👥 Население</label><input type="number" min="0" step="1" id="city-edit-pop" value="${city.population}"></div>
       <div class="form-row" style="flex:1"><label for="city-edit-def">🛡️ Оборона</label><input type="number" min="0" step="1" id="city-edit-def" value="${city.defense||0}"></div>
     </div>
     <div class="form-row"><label for="city-edit-marker">Маркер на карте</label>
@@ -576,7 +576,8 @@ function openCityEditor(cityId) {
     </div>
 
     <div class="form-row">
-      <label>🏘️ Районы и постройки <span style="font-size:10px;color:var(--muted)">(Каждый район: 500 000 жителей)</span></label>
+      <label>🏘️ Районы и постройки <span class="muted small-text">(1 район на каждые 500 000 жителей, минимум 1 место)</span></label>
+      <p id="district-limit" class="muted small-text" role="status"></p>
       <div style="display:flex;gap:6px;margin-bottom:10px">
         <select id="add-district-type" style="flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:6px;padding:6px 10px;font-size:12px">
           ${Object.entries(DISTRICT_TYPES).map(([k,d])=>`<option value="${k}">${d.icon} ${d.name}</option>`).join("")}
@@ -594,9 +595,15 @@ function openCityEditor(cityId) {
     </div>
   `;
 
+  $("#city-edit-pop").oninput = event => {
+    city.population = event.target.value.trim() ? Number(event.target.value) : NaN;
+    renderDistrictsInModal();
+  };
   renderDistrictsInModal();
 
   $("#btn-add-district").onclick = ()=>{
+    if (!Number.isSafeInteger(city.population) || city.population < 0) return toast("Население: целое неотрицательное число", true);
+    if ((city.districtsData || []).length >= getDistrictLimit(city)) return toast("Лимит районов: 1 на каждые 500 000 жителей, минимум 1 место", true);
     const type = $("#add-district-type").value;
     if(!city.districtsData) city.districtsData = [];
 
@@ -615,8 +622,13 @@ function renderDistrictsInModal() {
   if (!container) return;
 
   const districtsData = city.districtsData || [];
-  const currentPop = getCityYields(city).pop;
-  $("#city-edit-pop").textContent = currentPop.toLocaleString('ru-RU');
+  const currentPop = city.population;
+  const validPop = Number.isSafeInteger(currentPop) && currentPop >= 0;
+  const limit = validPop ? getDistrictLimit(city) : 0;
+  $("#btn-add-district").disabled = !validPop || districtsData.length >= limit;
+  $("#district-limit").textContent = validPop
+    ? `Районы: ${districtsData.length} / ${limit}.` + (districtsData.length > limit ? " Лимит превышен: существующие районы сохранены, новые недоступны." : "")
+    : "Введите целое неотрицательное население.";
 
   container.innerHTML = districtsData.length ? districtsData.map((d, idx) => {
     const dt = DISTRICT_TYPES[d.type];
@@ -625,14 +637,14 @@ function renderDistrictsInModal() {
       <div class="district-editor">
         <div class="district-editor-head">
           <span style="font-size:18px">${dt.icon}</span>
-          <span class="name">${dt.name} ${dt.pop ? `(+${dt.pop} жителей)` : ''}</span>
+          <span class="name">${dt.name}</span>
           <span style="font-size:11px;color:var(--muted)">${(d.buildings||[]).length}/${dt.buildings.length}</span>
           <button class="danger small" data-remove-district="${idx}">✕</button>
         </div>
         <div class="buildings-grid">
           ${dt.buildings.map(b => {
             const isBuilt = (d.buildings||[]).includes(b.id);
-            const popOk = currentPop >= b.reqPop;
+            const popOk = validPop && currentPop >= b.reqPop;
             const techOk = hasTech(b.reqTech);
             const canBuild = popOk && techOk;
 
@@ -685,7 +697,7 @@ function renderDistrictsInModal() {
       if (d.buildings.includes(bid)) {
         d.buildings = d.buildings.filter(x => x !== bid);
       } else {
-        if (currentPop < b.reqPop) return toast(`Нужно ${b.reqPop.toLocaleString('ru-RU')} жителей!`, true);
+        if (!validPop || currentPop < b.reqPop) return toast(`Нужно ${b.reqPop.toLocaleString('ru-RU')} жителей!`, true);
         if (!hasTech(b.reqTech)) return toast(`Нужна технология: ${b.reqTech}`, true);
         d.buildings.push(bid);
       }
@@ -699,7 +711,7 @@ $("#city-modal-save").onclick = () => {
   const city = state.cities.find(c => c.id === editingCityId);
   if (!city) return;
 
-  const pop = getCityYields(editingCityDraft).pop, defense = Number($("#city-edit-def").value);
+  const pop = $("#city-edit-pop").value.trim() ? Number($("#city-edit-pop").value) : NaN, defense = Number($("#city-edit-def").value);
   if (![pop, defense].every(n => Number.isSafeInteger(n) && n >= 0)) return toast("Население и оборона: целые неотрицательные числа", true);
   if ([...$$(".city-res-input")].some(input => !Number.isSafeInteger(Number(input.value)) || Number(input.value) < 0)) return toast("Ресурсы: целые неотрицательные числа", true);
   Object.assign(city, editingCityDraft);
@@ -908,7 +920,7 @@ window.showBldInfo = (key) => {
   if (!d) return;
   $("#info-title").textContent = d.icon + " " + d.name;
   $("#info-body").innerHTML = `
-    <div style="margin-bottom:10px"><b style="color:var(--muted)">Даёт жителей:</b> +${d.pop || 0}</div>
+    <div style="margin-bottom:10px">Лимит районов: 1 на каждые 500 000 жителей, минимум 1 место. Районы не увеличивают население.</div>
     <div style="margin-bottom:6px"><b style="color:var(--muted)">Здания:</b></div>
     ${d.buildings.map(b => `<div style="margin-bottom:8px;padding:8px;background:var(--panel2);border-radius:6px">
       <div style="display:flex;justify-content:space-between">
